@@ -1,0 +1,6 @@
+{
+  "name": "Tamil Multi-Font Studio",
+  "description": "Mobile-first Tamil Multi-Font converter (Unicode, Sakal Bharati, MCL Mangai, MCL Vaidhegi, Bamini) with English translation, voice typing, Google Sheet sync, and Android APK/PWA packaging.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

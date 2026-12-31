@@ -1,0 +1,2272 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4338ca" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="தமிழ் Font App" />
+  <title>தமிழ் Multi-Font Mobile App — Google Sheet இணைப்பு</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Sakal+Bharati&display=swap" rel="stylesheet" />
+  <style>
+    /* மொபைல் App Shell மற்றும் பாதுகாப்பான பகுதி (Safe Area) அமைப்புகள் */
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(5.25rem + var(--safe-bottom));
+    }
+
+    /* நேரடி Font Preview பயன்முறை */
+    body.mode-font-preview .font-sakal-bharati {
+      font-family: 'Sakal Bharati', 'Noto Sans Tamil', serif;
+    }
+    body.mode-font-preview .font-mcl-mangai {
+      font-family: 'MCL Mangai', 'Noto Sans Tamil', monospace;
+    }
+    body.mode-font-preview .font-mcl-vaidhegi {
+      font-family: 'MCL Vaidhegi', 'Noto Sans Tamil', monospace;
+    }
+    body.mode-font-preview .font-bamini {
+      font-family: 'Bamini', 'Noto Sans Tamil', monospace;
+    }
+
+    /* Raw ASCII குறியீடு காட்சி (Raw Legacy Code View) */
+    body.mode-raw-code .font-sakal-bharati,
+    body.mode-raw-code .font-mcl-mangai,
+    body.mode-raw-code .font-mcl-vaidhegi,
+    body.mode-raw-code .font-bamini {
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.01em;
+    }
+
+    /* Font நிறுவப்படாதவர்களுக்கான Fallback Styling */
+    body.fallback-sim .font-sakal-bharati {
+      font-style: italic;
+      font-weight: 500;
+    }
+    body.fallback-sim .font-mcl-mangai {
+      color: #78350f;
+    }
+    body.fallback-sim .font-mcl-vaidhegi {
+      color: #4c1d95;
+    }
+    body.fallback-sim .font-bamini {
+      color: #064e3b;
+    }
+
+    /* தட்டச்சு/தொடுதல் இலக்குகள் குறைந்தது 44px */
+    .tap-target {
+      min-height: 44px;
+      min-width: 44px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.5); }
+      70% { box-shadow: 0 0 0 14px rgba(225, 29, 72, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+    }
+
+    .mic-listening {
+      animation: pulse-ring 1.4s infinite;
+    }
+
+    .bottom-nav-safe {
+      padding-bottom: max(0.5rem, var(--safe-bottom));
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        padding-bottom: 0 !important;
+      }
+      .app-tab-panel {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col mode-font-preview bg-slate-100 text-slate-900 select-none sm:select-auto">
+
+  <!-- ஒட்டும் மேல் செயலிப் பட்டி (Sticky Mobile App Header) -->
+  <header class="bg-indigo-700 text-white sticky top-0 z-30 shadow-md no-print">
+    <div class="max-w-3xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center font-bold text-lg shrink-0">
+          த
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-bold truncate">
+              தமிழ் Multi-Font App
+            </h1>
+            <span id="connectionBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-400/20 text-amber-100 border border-amber-300/40 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
+              Local
+            </span>
+          </div>
+          <p class="text-[11px] text-indigo-100 truncate">
+            Unicode • English • Sakal • Mangai • Vaidhegi • Bamini
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          id="headerInstallBtn"
+          type="button"
+          class="hidden tap-target px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold shadow-xs transition cursor-pointer"
+        >
+          📲 Install
+        </button>
+        <button
+          id="pushCurrentToSheetBtn"
+          type="button"
+          class="tap-target px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+        >
+          Sheet ↑
+        </button>
+      </div>
+    </div>
+
+    <!-- Font காட்சி & Fallback கட்டுப்பாட்டுப் பட்டை -->
+    <div class="bg-indigo-800/90 border-t border-indigo-600/60">
+      <div class="max-w-3xl mx-auto px-3.5 py-1.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+        <div class="inline-flex rounded-lg bg-indigo-950/60 p-0.5 border border-indigo-500/40 shrink-0">
+          <button
+            id="modeFontPreviewBtn"
+            type="button"
+            class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white text-indigo-900 shadow-xs transition cursor-pointer"
+          >
+            நேரடி Font
+          </button>
+          <button
+            id="modeRawCodeBtn"
+            type="button"
+            class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-indigo-100 hover:text-white transition cursor-pointer"
+          >
+            ASCII குறியீடு
+          </button>
+        </div>
+
+        <label class="inline-flex items-center gap-1.5 text-[11px] text-indigo-100 cursor-pointer shrink-0">
+          <input id="fallbackSimCheckbox" type="checkbox" class="rounded border-indigo-400 text-amber-400 focus:ring-0" />
+          <span>Font இல்லாத Fallback</span>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- அறிவிப்புப் பட்டி (Banner Toast) -->
+  <div id="bannerContainer" class="hidden max-w-3xl w-full mx-auto px-3.5 pt-3 no-print">
+    <div id="bannerBox" class="rounded-xl px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 border shadow-xs">
+      <span id="bannerText" class="leading-snug"></span>
+      <button id="closeBannerBtn" type="button" class="tap-target px-2 rounded-lg hover:bg-black/5 font-bold cursor-pointer">
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <!-- முதன்மை மொபைல் உள்ளடக்கம் (Main Mobile Container) -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-3.5 py-3.5 space-y-4">
+
+    <!-- ===================================================================
+         TAB 1: மாற்றி (CONVERTER - 6 Two-Way Mobile Cards)
+         =================================================================== -->
+    <section id="tabPanelConverter" class="app-tab-panel space-y-3.5">
+
+      <!-- விரைவு வார்த்தைகள் (Horizontal Scroll Chips) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-3 space-y-2 no-print">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-700">விரைவு வார்த்தைகள் (Tap to Fill)</span>
+          <button
+            id="clearStudioBtn"
+            type="button"
+            class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold cursor-pointer"
+          >
+            அனைத்தும் காலி செய்
+          </button>
+        </div>
+        <div id="presetButtonsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+
+      <!-- 1. தமிழ் வார்த்தைகள் (Column A • Tamil Unicode + Voice Mic) -->
+      <article class="rounded-2xl border-2 border-indigo-300 bg-white shadow-xs p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-indigo-900 block">1. தமிழ் வார்த்தைகள் (Col A)</span>
+            <span class="text-[10px] font-medium text-indigo-600">Tamil Unicode • குரல் &amp; தட்டச்சு</span>
+          </div>
+          <div class="flex items-center gap-1.5 no-print">
+            <button
+              id="speakTamilBtn"
+              type="button"
+              title="தமிழ் உரையை வாசிக்கவும்"
+              class="tap-target px-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold cursor-pointer"
+            >
+              🔊
+            </button>
+            <button
+              type="button"
+              data-copy-id="colTamil"
+              class="copy-btn tap-target px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer"
+            >
+              நகல்
+            </button>
+            <button
+              type="button"
+              data-wa-id="colTamil"
+              data-wa-label="தமிழ்"
+              class="wa-btn tap-target px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+            >
+              WA
+            </button>
+          </div>
+        </div>
+
+        <textarea
+          id="colTamil"
+          rows="3"
+          placeholder="கீழே உள்ள மைக் அழுத்திப் பேசவும் அல்லது தமிழில் தட்டச்சு செய்யவும்..."
+          class="w-full rounded-xl border border-indigo-200 bg-indigo-50/30 focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 p-3 text-base text-slate-900 outline-none resize-y select-text"
+        ></textarea>
+
+        <div class="flex items-center justify-between text-[11px] text-slate-500">
+          <span id="voiceStatusLabel" class="truncate">Voice: தயார் (ta-IN)</span>
+          <span id="tamilStatsLabel" class="shrink-0 font-medium">0 சொற்கள்</span>
+        </div>
+      </article>
+
+      <!-- 2. ஆங்கில மொழிபெயர்ப்பு (Column B • English) -->
+      <article class="rounded-2xl border border-slate-200 bg-white shadow-xs p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-slate-800 block">2. ஆங்கில மொழிபெயர்ப்பு (Col B)</span>
+            <span id="translationBadge" class="text-[10px] font-medium text-slate-500">English ↔ Tamil Auto Sync</span>
+          </div>
+          <div class="flex items-center gap-1.5 no-print">
+            <button
+              type="button"
+              data-copy-id="colEnglish"
+              class="copy-btn tap-target px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer"
+            >
+              நகல்
+            </button>
+            <button
+              type="button"
+              data-wa-id="colEnglish"
+              data-wa-label="English"
+              class="wa-btn tap-target px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+            >
+              WA
+            </button>
+          </div>
+        </div>
+
+        <textarea
+          id="colEnglish"
+          rows="2"
+          placeholder="English translation (or type English to translate to Tamil)..."
+          class="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 p-3 text-sm text-slate-900 outline-none resize-y select-text"
+        ></textarea>
+      </article>
+
+      <!-- 3. சகல்பாரதி (Column C • Sakal Bharati) -->
+      <article class="rounded-2xl border border-slate-200 bg-white shadow-xs p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-slate-800 block">3. சகல்பாரதி (Col C)</span>
+            <span class="text-[10px] font-medium text-indigo-700">Font: Sakal Bharati (Unicode)</span>
+          </div>
+          <div class="flex items-center gap-1.5 no-print">
+            <button
+              type="button"
+              data-copy-id="colSakal"
+              class="copy-btn tap-target px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer"
+            >
+              நகல்
+            </button>
+            <button
+              type="button"
+              data-wa-id="colSakal"
+              data-wa-label="Sakal Bharati"
+              class="wa-btn tap-target px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+            >
+              WA
+            </button>
+          </div>
+        </div>
+
+        <textarea
+          id="colSakal"
+          rows="2"
+          placeholder="Sakal Bharati வடிவம்..."
+          class="font-sakal-bharati w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 p-3 text-base text-slate-900 outline-none resize-y select-text"
+        ></textarea>
+      </article>
+
+      <!-- 4. MCL மங்கை (Column D • MCL Mangai) -->
+      <article class="rounded-2xl border border-amber-200 bg-white shadow-xs p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-amber-950 block">4. MCL மங்கை (Col D)</span>
+            <span class="text-[10px] font-medium text-amber-800">Font: MCL Mangai • ங்→’; • ஷ→&amp;</span>
+          </div>
+          <div class="flex items-center gap-1.5 no-print">
+            <button
+              type="button"
+              data-copy-id="colMangai"
+              class="copy-btn tap-target px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold cursor-pointer"
+            >
+              நகல்
+            </button>
+            <button
+              type="button"
+              data-wa-id="colMangai"
+              data-wa-label="MCL Mangai"
+              class="wa-btn tap-target px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+            >
+              WA
+            </button>
+          </div>
+        </div>
+
+        <textarea
+          id="colMangai"
+          rows="2"
+          placeholder="MCL Mangai குறியீடு (tzf;fk;)..."
+          class="font-mcl-mangai w-full rounded-xl border border-amber-200 bg-amber-50/30 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200 p-3 text-sm text-slate-900 outline-none resize-y select-text"
+        ></textarea>
+      </article>
+
+      <!-- 5. MCL வைதேகி (Column E • MCL Vaidhegi) -->
+      <article class="rounded-2xl border border-purple-200 bg-white shadow-xs p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-purple-950 block">5. MCL வைதேகி (Col E)</span>
+            <span class="text-[10px] font-medium text-purple-800">Font: MCL Vaidhegi • ஹ→~ • ஷ→c&amp;</span>
+          </div>
+          <div class="flex items-center gap-1.5 no-print">
+            <button
+              type="button"
+              data-copy-id="colVaidhegi"
+              class="copy-btn tap-target px-3 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-950 text-xs font-bold cursor-pointer"
+            >
+              நகல்
+            </button>
+            <button
+              type="button"
+              data-wa-id="colVaidhegi"
+              data-wa-label="MCL Vaidhegi"
+              class="wa-btn tap-target px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+            >
+              WA
+            </button>
+          </div>
+        </div>
+
+        <textarea
+          id="colVaidhegi"
+          rows="2"
+          placeholder="MCL Vaidhegi குறியீடு..."
+          class="font-mcl-vaidhegi w-full rounded-xl border border-purple-200 bg-purple-50/30 focus:bg-white focus:border-purple-500 focus:ring-2 focus:ring-purple-200 p-3 text-sm text-slate-900 outline-none resize-y select-text"
+        ></textarea>
+      </article>
+
+      <!-- 6. பாமினி (Column F • Bamini) -->
+      <article class="rounded-2xl border border-emerald-200 bg-white shadow-xs p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-emerald-950 block">6. பாமினி (Col F)</span>
+            <span class="text-[10px] font-medium text-emerald-800">Font: Bamini • டி→b • ஷ→\ • ஸ→]</span>
+          </div>
+          <div class="flex items-center gap-1.5 no-print">
+            <button
+              type="button"
+              data-copy-id="colBamini"
+              class="copy-btn tap-target px-3 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-xs font-bold cursor-pointer"
+            >
+              நகல்
+            </button>
+            <button
+              type="button"
+              data-wa-id="colBamini"
+              data-wa-label="Bamini"
+              class="wa-btn tap-target px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+            >
+              WA
+            </button>
+          </div>
+        </div>
+
+        <textarea
+          id="colBamini"
+          rows="2"
+          placeholder="Bamini குறியீடு..."
+          class="font-bamini w-full rounded-xl border border-emerald-200 bg-emerald-50/30 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 p-3 text-sm text-slate-900 outline-none resize-y select-text"
+        ></textarea>
+      </article>
+
+      <!-- விரைவு சேமிப்பு & Google Sheet பட்டன்கள் -->
+      <div class="grid grid-cols-2 gap-2.5 pt-1 no-print">
+        <button
+          id="saveToHistoryBtn"
+          type="button"
+          class="tap-target rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
+        >
+          💾 சேமிப்பில் வை
+        </button>
+        <button
+          id="pushCurrentToSheetBottomBtn"
+          type="button"
+          class="tap-target rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
+        >
+          ☁️ Google Sheet அனுப்பு
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 2: மொத்தமாக (BULK MULTI-SOURCE CONVERTER)
+         =================================================================== -->
+    <section id="tabPanelBulk" class="app-tab-panel hidden space-y-3.5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 space-y-3.5">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">மொத்த பத்தி / பல வரிகள் மாற்றி (Bulk Converter)</h2>
+          <p class="text-xs text-slate-500">
+            உள்ளீட்டு Font மற்றும் வெளியீட்டு Font-ஐத் தேர்ந்தெடுத்து முழுப் பத்தியையும் ஒரே நேரத்தில் மாற்றலாம்.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="bulkSourceFont" class="block text-[11px] font-bold text-slate-700 mb-1">உள்ளீடு (Source Font)</label>
+            <select id="bulkSourceFont" class="tap-target w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-900 outline-none focus:border-indigo-500">
+              <option value="tamil">தமிழ் Unicode</option>
+              <option value="mangai">MCL Mangai</option>
+              <option value="vaidhegi">MCL Vaidhegi</option>
+              <option value="bamini">Bamini</option>
+            </select>
+          </div>
+          <div>
+            <label for="bulkTargetFont" class="block text-[11px] font-bold text-slate-700 mb-1">வெளியீடு (Target Font)</label>
+            <select id="bulkTargetFont" class="tap-target w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-900 outline-none focus:border-indigo-500">
+              <option value="mangai">MCL Mangai</option>
+              <option value="vaidhegi">MCL Vaidhegi</option>
+              <option value="bamini">Bamini</option>
+              <option value="tamil">தமிழ் Unicode</option>
+              <option value="sakal">Sakal Bharati</option>
+              <option value="english">English Translation</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="bulkInputTextarea" class="text-xs font-bold text-slate-700">உள்ளீட்டு உரை / மனு (Paste Paragraph)</label>
+            <button id="clearBulkBtn" type="button" class="text-[11px] font-bold text-rose-600 cursor-pointer">காலி செய்</button>
+          </div>
+          <textarea
+            id="bulkInputTextarea"
+            rows="5"
+            placeholder="முழுப் பத்தி அல்லது பல வரிகளை இங்கே ஒட்டவும் (Paste)..."
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 p-3 text-sm text-slate-900 outline-none resize-y select-text"
+          ></textarea>
+        </div>
+
+        <button
+          id="convertBulkBtn"
+          type="button"
+          class="tap-target w-full rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition cursor-pointer"
+        >
+          ⚡ அனைத்து வரிகளையும் மாற்று (Convert All)
+        </button>
+
+        <div id="bulkOutputBox" class="hidden space-y-2.5 pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-800">மாற்றப்பட்ட வெளியீடு (Converted Result)</span>
+            <div class="flex items-center gap-1.5">
+              <button
+                id="copyBulkOutputBtn"
+                type="button"
+                class="tap-target px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer"
+              >
+                நகல்
+              </button>
+              <button
+                id="waBulkOutputBtn"
+                type="button"
+                class="tap-target px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+              >
+                WhatsApp
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            id="bulkOutputTextarea"
+            rows="5"
+            readonly
+            class="w-full rounded-xl border border-emerald-200 bg-emerald-50/40 p-3 text-sm text-slate-900 outline-none resize-y select-text"
+          ></textarea>
+
+          <button
+            id="pushBulkToSheetBtn"
+            type="button"
+            class="tap-target w-full rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer"
+          >
+            ☁️ அனைத்து வரிகளையும் Google Sheet-க்கு அனுப்பு
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 3: சேமிப்பு (SAVED MOBILE CARDS, EXPORT & SHEET SYNC)
+         =================================================================== -->
+    <section id="tabPanelSaved" class="app-tab-panel hidden space-y-3.5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 space-y-3 no-print">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">சேமிக்கப்பட்ட பதிவுகள் (<span id="historyCountLabel">0</span>)</h2>
+            <p class="text-xs text-slate-500">ஆஃப்லைனில் சேமிக்கப்பட்டது • Google Sheet-க்கு அனுப்பலாம்</p>
+          </div>
+          <button
+            id="pushHistoryToSheetBtn"
+            type="button"
+            class="tap-target px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer"
+          >
+            அனைத்தும் Sheet ↑
+          </button>
+        </div>
+
+        <input
+          id="historySearchInput"
+          type="search"
+          placeholder="தேடுக (தமிழ், English, Mangai, Bamini)..."
+          class="tap-target w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 px-3.5 text-sm outline-none select-text"
+        />
+
+        <div class="grid grid-cols-4 gap-2">
+          <button id="exportCsvBtn" type="button" class="tap-target rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">
+            CSV
+          </button>
+          <button id="exportJsonBtn" type="button" class="tap-target rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">
+            JSON
+          </button>
+          <button id="printSheetBtn" type="button" class="tap-target rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">
+            Print/PDF
+          </button>
+          <button id="clearHistoryBtn" type="button" class="tap-target rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">
+            அழி
+          </button>
+        </div>
+      </div>
+
+      <!-- மொபைல் சேமிப்பு அட்டைகள் (Mobile Saved Cards List) -->
+      <div id="savedCardsList" class="space-y-3"></div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 4: இணைப்பு (GOOGLE SHEET CONNECTION & MOBILE APP INSTALL)
+         =================================================================== -->
+    <section id="tabPanelConnect" class="app-tab-panel hidden space-y-4">
+
+      <!-- PWA மொபைல் ஆப் நிறுவல் அட்டை -->
+      <div class="bg-gradient-to-br from-indigo-600 to-indigo-800 text-white rounded-2xl shadow-sm p-4 space-y-3">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold">மொபைல் ஆப் ஆக நிறுவுக (Install Mobile App)</h2>
+            <p class="text-xs text-indigo-100 mt-0.5">
+              உங்கள் Android / Samsung Galaxy போனில் Home Screen-ல் தனி ஆப் ஐகானாக (Standalone PWA) சேர்க்கலாம்.
+            </p>
+          </div>
+          <span class="text-2xl">📱</span>
+        </div>
+
+        <button
+          id="installPwaBtn"
+          type="button"
+          class="tap-target w-full rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-bold shadow-sm transition cursor-pointer"
+        >
+          📲 Home Screen-ல் ஆப் ஆக நிறுவு (Add to Home Screen)
+        </button>
+
+        <div class="bg-white/10 rounded-xl p-3 text-[11px] text-indigo-50 space-y-1">
+          <p><strong>Android Chrome:</strong> வலது மேல் மூலையில் உள்ள <strong>⋮ (3 புள்ளிகள்) &gt; Add to Home screen / Install app</strong> என்பதைத் தட்டவும்.</p>
+          <p><strong>iPhone Safari:</strong> கீழே உள்ள <strong>Share (□↑) &gt; Add to Home Screen</strong> என்பதைத் தட்டவும்.</p>
+        </div>
+      </div>
+
+      <!-- Google Sheet & Web App URL இணைப்பு -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 space-y-3.5">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Google Sheet &amp; Apps Script இணைப்பு</h3>
+          <p class="text-xs text-slate-500">
+            உங்கள் கூகுள் சீட் மற்றும் Apps Script Web App URL-ஐ இணைத்து நேரடியாகத் தரவுகளை அனுப்பவும்.
+          </p>
+        </div>
+
+        <div>
+          <label for="modalWebAppUrl" class="block text-xs font-bold text-slate-700 mb-1">
+            Apps Script Web App URL (`.../exec`)
+          </label>
+          <input
+            id="modalWebAppUrl"
+            type="url"
+            placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+            class="tap-target w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 text-sm outline-none focus:border-indigo-500 select-text"
+          />
+        </div>
+
+        <div>
+          <label for="modalSheetUrl" class="block text-xs font-bold text-slate-700 mb-1">
+            Google Sheet URL
+          </label>
+          <input
+            id="modalSheetUrl"
+            type="url"
+            placeholder="https://docs.google.com/spreadsheets/d/..."
+            class="tap-target w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 text-sm outline-none focus:border-indigo-500 select-text"
+          />
+        </div>
+
+        <div>
+          <label for="modalSheetTabName" class="block text-xs font-bold text-slate-700 mb-1">
+            Sheet Tab பெயர் (விரும்பினால்)
+          </label>
+          <input
+            id="modalSheetTabName"
+            type="text"
+            placeholder="Sheet1"
+            class="tap-target w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 text-sm outline-none focus:border-indigo-500 select-text"
+          />
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <button
+            id="saveConnectionConfigBtn"
+            type="button"
+            class="tap-target rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer"
+          >
+            சேமி
+          </button>
+          <button
+            id="modalTestConnBtn"
+            type="button"
+            class="tap-target rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-bold cursor-pointer"
+          >
+            சோதி
+          </button>
+          <a
+            id="openGoogleSheetLink"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="tap-target rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center justify-center"
+          >
+            Sheet திற ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- முழுமையான Apps Script (Code.gs) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Google Apps Script (`Code.gs`)</h3>
+            <p class="text-[11px] text-slate-500">Extensions &gt; Apps Script &gt; Deploy as Web App (Anyone)</p>
+          </div>
+          <button
+            id="copyCodeGsBtn"
+            type="button"
+            class="tap-target px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+          >
+            Code.gs நகலெடு
+          </button>
+        </div>
+
+        <div class="bg-slate-950 text-emerald-300 rounded-xl p-3 overflow-x-auto max-h-64">
+          <pre id="fullCodeGsPreview" class="text-[11px] font-mono leading-relaxed whitespace-pre select-text"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- மிதக்கும் தமிழ் குரல் மைக் பொத்தான் (Floating Tamil Voice Mic Button) -->
+  <button
+    id="voiceToggleBtn"
+    type="button"
+    aria-label="தமிழ் குரல் தட்டச்சு மைக்"
+    class="no-print fixed right-4 bottom-20 z-40 h-14 px-4 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-bold shadow-xl flex items-center gap-2 transition cursor-pointer"
+  >
+    <span class="text-xl">🎤</span>
+    <span id="voiceToggleLabel" class="text-xs sm:text-sm">தமிழ் பேசு</span>
+  </button>
+
+  <!-- நிலையான கீழ் வழிசெலுத்தல் பட்டை (Fixed Mobile Bottom Navigation Bar) -->
+  <nav class="no-print fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg bottom-nav-safe">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 gap-1 px-2 pt-1.5">
+      <button
+        type="button"
+        data-tab="converter"
+        class="nav-tab-btn tap-target rounded-xl flex flex-col items-center justify-center py-1 text-indigo-700 bg-indigo-50 font-bold transition cursor-pointer"
+      >
+        <span class="text-lg leading-none">🔄</span>
+        <span class="text-[11px] mt-1">மாற்றி</span>
+      </button>
+
+      <button
+        type="button"
+        data-tab="bulk"
+        class="nav-tab-btn tap-target rounded-xl flex flex-col items-center justify-center py-1 text-slate-600 hover:bg-slate-50 font-semibold transition cursor-pointer"
+      >
+        <span class="text-lg leading-none">📄</span>
+        <span class="text-[11px] mt-1">மொத்தமாக</span>
+      </button>
+
+      <button
+        type="button"
+        data-tab="saved"
+        class="nav-tab-btn tap-target rounded-xl flex flex-col items-center justify-center py-1 text-slate-600 hover:bg-slate-50 font-semibold transition cursor-pointer relative"
+      >
+        <span class="text-lg leading-none">💾</span>
+        <span class="text-[11px] mt-1">சேமிப்பு</span>
+        <span id="navSavedBadge" class="hidden absolute top-1 right-4 px-1.5 py-0.2 rounded-full bg-indigo-600 text-white text-[9px] font-bold">0</span>
+      </button>
+
+      <button
+        type="button"
+        data-tab="connect"
+        class="nav-tab-btn tap-target rounded-xl flex flex-col items-center justify-center py-1 text-slate-600 hover:bg-slate-50 font-semibold transition cursor-pointer"
+      >
+        <span class="text-lg leading-none">🔗</span>
+        <span class="text-[11px] mt-1">இணைப்பு</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    /**
+     * =========================================================================
+     * 0. Dynamic PWA Manifest & Offline Service Worker Bootstrap
+     * =========================================================================
+     */
+    let deferredInstallPrompt = null;
+
+    (function setupDynamicPWA() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#4338ca"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="270" font-weight="bold">த</text></svg>`;
+        const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+        const manifestObj = {
+          name: 'தமிழ் Multi-Font & Translation Studio',
+          short_name: 'தமிழ் Font App',
+          description: 'Tamil Unicode, English, Sakal Bharati, MCL Mangai, MCL Vaidhegi & Bamini Converter with Google Sheet Sync',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#f1f5f9',
+          theme_color: '#4338ca',
+          orientation: 'portrait-primary',
+          icons: [
+            { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(manifestLink);
+
+        const appleIcon = document.createElement('link');
+        appleIcon.rel = 'apple-touch-icon';
+        appleIcon.href = iconDataUrl;
+        document.head.appendChild(appleIcon);
+      } catch (_) {
+        // Ignore if sandbox restricts blob manifest
+      }
+    })();
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const headerBtn = document.getElementById('headerInstallBtn');
+      if (headerBtn) headerBtn.classList.remove('hidden');
+    });
+
+    /**
+     * =========================================================================
+     * 1. தமிழ் எழுத்துப் பிரிப்பு & Multi-Font Encoding / Decoding Engine
+     * =========================================================================
+     */
+    const SMART_DICT_TA_TO_EN = {
+      'வணக்கம்': 'Vanakkam / Greetings',
+      'நன்றி': 'Thank you',
+      'காவல் துறை': 'Police Department',
+      'காவல் நிலையம்': 'Police Station',
+      'வண்ணாரப்பேட்டை காவல் நிலையம்': 'Washermenpet Police Station',
+      'புகார் மனு': 'Complaint Petition',
+      'விசாரணை அறிக்கை': 'Inquiry Report',
+      'குற்ற எண்': 'Crime Number',
+      'பார்வை': 'Reference',
+      'பொருள்': 'Subject',
+      'பணிவுடன் கேட்டுக்கொள்ளப்படுகிறது': 'Humbly requested',
+      'அனுப்புநர்': 'From / Sender',
+      'பெறுநர்': 'To / Receiver',
+      'தேதி': 'Date',
+      'உத்தரவு': 'Order',
+      'நீதிமன்றம்': 'Court'
+    };
+
+    const SMART_DICT_EN_TO_TA = {
+      'police department': 'காவல் துறை',
+      'police station': 'காவல் நிலையம்',
+      'washermenpet police station': 'வண்ணாரப்பேட்டை காவல் நிலையம்',
+      'complaint petition': 'புகார் மனு',
+      'inquiry report': 'விசாரணை அறிக்கை',
+      'crime number': 'குற்ற எண்',
+      'reference': 'பார்வை',
+      'subject': 'பொருள்',
+      'vanakkam': 'வணக்கம்',
+      'greetings': 'வணக்கம்',
+      'thank you': 'நன்றி',
+      'order': 'உத்தரவு',
+      'court': 'நீதிமன்றம்'
+    };
+
+    function splitTamilSyllables(text) {
+      const pulli = '\u0bcd';
+      const signs = '[\u0bbe-\u0bcc\u0bd7]';
+      const granthaConsonants = '(?:\u0bb8\u0bcd\u0bb0\u0bc0|\u0b95\u0bcd\u0bb7)';
+      const baseConsonant = '(?:[\u0b95-\u0bb9](?:' + pulli + ')?)';
+      const vowels = '[\u0b85-\u0b94\u0b83]';
+      const regex = new RegExp(
+        granthaConsonants + '|' + baseConsonant + '(?:' + signs + ')?|' + vowels + '|.',
+        'g'
+      );
+      return text.match(regex) || [];
+    }
+
+    function convertTamilToLegacy(text, options) {
+      if (!text) return '';
+      const syllables = splitTamilSyllables(text);
+      let output = '';
+
+      const vowelsMap = {
+        'அ': 'm', 'ஆ': 'M', 'இ': ',', 'ஈ': '<',
+        'உ': 'c', 'ஊ': 'C', 'எ': 'v', 'ஏ': 'V',
+        'ஐ': 'I', 'ஒ': 'x', 'ஓ': 'X', 'ஔ': 'xs', 'ஃ': '~/'
+      };
+
+      const baseMap = {
+        'க': 'f', 'ங': options.nga, 'ச': 'r', 'ஞ': options.nya,
+        'ட': 'l', 'ண': 'z', 'த': 'j', 'ந': 'e',
+        'ப': 'g', 'ம': 'k', 'ய': 'a', 'ர': 'u',
+        'ல': 'y', 'வ': 't', 'ழ': options.zha, 'ள': 's',
+        'ற': 'w', 'ன': 'd',
+        'ஜ': options.ja, 'ஷ': options.sha, 'ஸ': options.sa, 'ஹ': options.ha
+      };
+
+      const uMap = {
+        'க': 'F', 'ங': options.nga + 'c', 'ச': 'R', 'ஞ': options.nya + 'c',
+        'ட': 'L', 'ண': 'Z', 'த': 'J', 'ந': 'E',
+        'ப': options.pu || 'g[', 'ம': 'K', 'ய': options.yu || 'a[', 'ர': 'U',
+        'ல': 'Y', 'வ': options.vu || 't[', 'ழ': options.zhu || 'G', 'ள': 'S',
+        'ற': 'W', 'ன': 'D',
+        'ஜ': options.ja + 'c', 'ஷ': options.sha + 'c', 'ஸ': options.sa + 'c', 'ஹ': options.ha + 'c'
+      };
+
+      const uuMap = {
+        'க': options.kuu || 'T', 'ங': options.nga + 'C', 'ச': 'N', 'ஞ': options.nya + 'C',
+        'ட': '^', 'ண': 'Z}', 'த': 'J}', 'ந': 'E}',
+        'ப': options.puu || 'g{', 'ம': options.muu || 'K:', 'ய': 'a{', 'ர': 'U:',
+        'ல': 'Y}', 'வ': 't{', 'ழ': 'G}', 'ள': 'S}',
+        'ற': 'W}', 'ன': 'D}',
+        'ஜ': options.ja + 'C', 'ஷ': options.sha + 'C', 'ஸ': options.sa + 'C', 'ஹ': options.ha + 'C'
+      };
+
+      for (let i = 0; i < syllables.length; i++) {
+        const syl = syllables[i];
+
+        if (syl === 'ஸ்ரீ') {
+          output += options.sri;
+          continue;
+        }
+        if (syl === 'க்ஷ') {
+          output += 'f;' + options.sha;
+          continue;
+        }
+        if (syl === 'ங்' && options.ngaPulli) {
+          output += options.ngaPulli;
+          continue;
+        }
+        if (vowelsMap[syl]) {
+          output += vowelsMap[syl];
+          continue;
+        }
+
+        const c = syl[0];
+        if (baseMap[c]) {
+          const rest = syl.slice(1);
+          const bCode = baseMap[c];
+
+          if (rest === '்') output += bCode + ';';
+          else if (rest === '') output += bCode;
+          else if (rest === 'ா') output += bCode + 'h';
+          else if (rest === 'ி') output += (options.tiMap && options.tiMap[c]) ? options.tiMap[c] : (bCode + 'p');
+          else if (rest === 'ீ') output += (options.tiiMap && options.tiiMap[c]) ? options.tiiMap[c] : (bCode + 'P');
+          else if (rest === 'ு') output += uMap[c] || (bCode + 'c');
+          else if (rest === 'ூ') output += uuMap[c] || (bCode + 'C');
+          else if (rest === 'ெ') output += 'b' + bCode;
+          else if (rest === 'ே') output += 'n' + bCode;
+          else if (rest === 'ை') output += 'i' + bCode;
+          else if (rest === 'ொ') output += 'b' + bCode + 'h';
+          else if (rest === 'ோ') output += 'n' + bCode + 'h';
+          else if (rest === 'ௌ') output += 'b' + bCode + 's';
+          else output += syl;
+          continue;
+        }
+
+        output += syl;
+      }
+
+      return output;
+    }
+
+    function tamilToMCLMangai(text) {
+      return convertTamilToLegacy(text, {
+        nga: '³',
+        ngaPulli: '’;',
+        nya: 'Ä',
+        zha: 'H',
+        ja: '$',
+        sha: '&',
+        sa: '!',
+        ha: 'nc',
+        sri: ']'
+      });
+    }
+
+    function tamilToMCLVaidhegi(text) {
+      return convertTamilToLegacy(text, {
+        nga: '³',
+        ngaPulli: '’;',
+        nya: 'Ä',
+        zha: 'H',
+        ja: '$',
+        sha: 'c&',
+        sa: '!',
+        ha: '~',
+        sri: ']'
+      });
+    }
+
+    function tamilToBamini(text) {
+      return convertTamilToLegacy(text, {
+        nga: 'q',
+        ngaPulli: 'q;',
+        nya: 'Q',
+        zha: 'o',
+        ja: '[',
+        sha: '\\',
+        sa: ']',
+        ha: '`',
+        sri: '=',
+        pu: 'G',
+        puu: 'G+',
+        yu: 'A',
+        vu: 'T',
+        zhu: 'O',
+        muu: '%',
+        kuu: '$',
+        tiMap: { 'ட': 'b' },
+        tiiMap: { 'ட': 'B' }
+      });
+    }
+
+    function convertLegacyToTamil(text, rules) {
+      if (!text) return '';
+      let s = text;
+      for (let i = 0; i < rules.length; i++) {
+        s = s.split(rules[i][0]).join(rules[i][1]);
+      }
+      return s;
+    }
+
+    function buildReverseRules(extraRules) {
+      const consonants = [
+        ['f', 'க'], ['r', 'ச'], ['l', 'ட'], ['z', 'ண'],
+        ['j', 'த'], ['e', 'ந'], ['g', 'ப'], ['k', 'ம'],
+        ['a', 'ய'], ['u', 'ர'], ['y', 'ல'], ['t', 'வ'],
+        ['s', 'ள'], ['w', 'ற'], ['d', 'ன']
+      ];
+      const allCons = consonants.concat(extraRules.consonants);
+      const rules = [];
+
+      rules.push(['f;' + extraRules.sha, 'க்ஷ']);
+      rules.push([extraRules.sri, 'ஸ்ரீ']);
+      rules.push(['’;', 'ங்']);
+      rules.push(["';", 'ங்']);
+
+      for (let i = 0; i < allCons.length; i++) {
+        const [code, tam] = allCons[i];
+        rules.push(['b' + code + 'h', tam + 'ொ']);
+        rules.push(['n' + code + 'h', tam + 'ோ']);
+        rules.push(['b' + code + 's', tam + 'ௌ']);
+        rules.push(['b' + code, tam + 'ெ']);
+        rules.push(['n' + code, tam + 'ே']);
+        rules.push(['i' + code, tam + 'ை']);
+      }
+
+      for (let i = 0; i < extraRules.specials.length; i++) {
+        rules.push(extraRules.specials[i]);
+      }
+
+      for (let i = 0; i < allCons.length; i++) {
+        const [code, tam] = allCons[i];
+        rules.push([code + 'h', tam + 'ா']);
+        rules.push([code + 'p', tam + 'ி']);
+        rules.push([code + 'P', tam + 'ீ']);
+        rules.push([code + 'c', tam + 'ு']);
+        rules.push([code + 'C', tam + 'ூ']);
+        rules.push([code + ';', tam + '்']);
+      }
+
+      rules.push(['~/', 'ஃ']);
+      rules.push(['xs', 'ஔ']);
+      rules.push(['m', 'அ']);
+      rules.push(['M', 'ஆ']);
+      rules.push([',', 'இ']);
+      rules.push(['<', 'ஈ']);
+      rules.push(['c', 'உ']);
+      rules.push(['C', 'ஊ']);
+      rules.push(['v', 'எ']);
+      rules.push(['V', 'ஏ']);
+      rules.push(['I', 'ஐ']);
+      rules.push(['x', 'ஒ']);
+      rules.push(['X', 'ஓ']);
+
+      for (let i = 0; i < allCons.length; i++) {
+        rules.push([allCons[i][0], allCons[i][1]]);
+      }
+
+      return rules;
+    }
+
+    const TSCII_SPECIALS = [
+      ['Z}', 'ணூ'], ['J}', 'தூ'], ['E}', 'நூ'], ['g{', 'பூ'],
+      ['K:', 'மூ'], ['a{', 'யூ'], ['U:', 'ரூ'], ['Y}', 'லூ'],
+      ['t{', 'வூ'], ['G}', 'ழூ'], ['S}', 'ளூ'], ['W}', 'றூ'],
+      ['D}', 'னூ'], ['T', 'கூ'], ['N', 'சூ'], ['^', 'டூ'],
+      ['g[', 'பு'], ['a[', 'யு'], ['t[', 'வு'],
+      ['F', 'கு'], ['R', 'சு'], ['L', 'டு'], ['Z', 'ணு'],
+      ['J', 'து'], ['E', 'நு'], ['K', 'மு'], ['U', 'ரு'],
+      ['Y', 'லு'], ['G', 'ழு'], ['S', 'ளு'], ['W', 'று'], ['D', 'னு'],
+      ['H', 'ர்']
+    ];
+
+    function mclMangaiToTamil(text) {
+      const rules = buildReverseRules({
+        sha: '&',
+        sri: ']',
+        consonants: [
+          ['³', 'ங'], ['Ä', 'ஞ'], ['H', 'ழ'], ['$', 'ஜ'],
+          ['&', 'ஷ'], ['!', 'ஸ'], ['nc', 'ஹ']
+        ],
+        specials: TSCII_SPECIALS
+      });
+      return convertLegacyToTamil(text, rules);
+    }
+
+    function mclVaidhegiToTamil(text) {
+      const rules = buildReverseRules({
+        sha: 'c&',
+        sri: ']',
+        consonants: [
+          ['³', 'ங'], ['Ä', 'ஞ'], ['H', 'ழ'], ['$', 'ஜ'],
+          ['c&', 'ஷ'], ['!', 'ஸ'], ['~', 'ஹ']
+        ],
+        specials: TSCII_SPECIALS
+      });
+      return convertLegacyToTamil(text, rules);
+    }
+
+    function baminiToTamil(text) {
+      const rules = buildReverseRules({
+        sha: '\\',
+        sri: '=',
+        consonants: [
+          ['q', 'ங'], ['Q', 'ஞ'], ['o', 'ழ'], ['[', 'ஜ'],
+          ['\\', 'ஷ'], [']', 'ஸ'], ['`', 'ஹ']
+        ],
+        specials: [
+          ['G+', 'பூ'], ['Z}', 'ணூ'], ['J}', 'தூ'], ['E}', 'நூ'],
+          ['%', 'மூ'], ['a{', 'யூ'], ['U:', 'ரூ'], ['Y}', 'லூ'],
+          ['t{', 'வூ'], ['G}', 'ழூ'], ['S}', 'ளூ'], ['W}', 'றூ'],
+          ['D}', 'னூ'], ['$', 'கூ'], ['N', 'சூ'], ['^', 'டூ'],
+          ['F', 'கு'], ['R', 'சு'], ['L', 'டு'], ['Z', 'ணு'],
+          ['J', 'து'], ['E', 'நு'], ['G', 'பு'], ['K', 'மு'],
+          ['A', 'யு'], ['U', 'ரு'], ['Y', 'லு'], ['T', 'வு'],
+          ['O', 'ழு'], ['S', 'ளு'], ['W', 'று'], ['D', 'னு'],
+          ['b', 'டி'], ['B', 'டீ'], ['H', 'ர்']
+        ]
+      });
+      return convertLegacyToTamil(text, rules);
+    }
+
+    /**
+     * =========================================================================
+     * 2. Translation Service (Online API + Smart Offline Fallback)
+     * =========================================================================
+     */
+    const translationCache = new Map();
+    let translateTimer = null;
+
+    function smartFallbackTranslate(text, sourceLang, targetLang) {
+      const clean = text.trim().toLowerCase();
+      if (sourceLang === 'ta' && targetLang === 'en') {
+        if (SMART_DICT_TA_TO_EN[text.trim()]) return SMART_DICT_TA_TO_EN[text.trim()];
+        for (const [k, v] of Object.entries(SMART_DICT_TA_TO_EN)) {
+          if (text.includes(k)) return v;
+        }
+        return '';
+      }
+      if (sourceLang === 'en' && targetLang === 'ta') {
+        if (SMART_DICT_EN_TO_TA[clean]) return SMART_DICT_EN_TO_TA[clean];
+        for (const [k, v] of Object.entries(SMART_DICT_EN_TO_TA)) {
+          if (clean.includes(k)) return v;
+        }
+        return '';
+      }
+      return '';
+    }
+
+    async function translateBiDirectional(text, sourceLang, targetLang) {
+      const trimmed = text.trim();
+      if (!trimmed) return '';
+
+      const key = `${sourceLang}|${targetLang}|${trimmed}`;
+      if (translationCache.has(key)) return translationCache.get(key);
+
+      try {
+        const endpoint = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=${sourceLang}|${targetLang}`;
+        const resp = await fetch(endpoint);
+        if (resp.ok) {
+          const json = await resp.json();
+          const candidate = json?.responseData?.translatedText || '';
+          if (candidate && !candidate.toUpperCase().includes('MYMEMORY WARNING')) {
+            translationCache.set(key, candidate);
+            return candidate;
+          }
+        }
+      } catch (_) {
+        // Offline fallback
+      }
+
+      const fallback = smartFallbackTranslate(trimmed, sourceLang, targetLang);
+      if (fallback) translationCache.set(key, fallback);
+      return fallback;
+    }
+
+    /**
+     * =========================================================================
+     * 3. Mobile Navigation, State & Two-Way Synchronization
+     * =========================================================================
+     */
+    const ui = {
+      colTamil: document.getElementById('colTamil'),
+      colEnglish: document.getElementById('colEnglish'),
+      colSakal: document.getElementById('colSakal'),
+      colMangai: document.getElementById('colMangai'),
+      colVaidhegi: document.getElementById('colVaidhegi'),
+      colBamini: document.getElementById('colBamini'),
+      tamilStatsLabel: document.getElementById('tamilStatsLabel'),
+      translationBadge: document.getElementById('translationBadge'),
+      voiceToggleBtn: document.getElementById('voiceToggleBtn'),
+      voiceToggleLabel: document.getElementById('voiceToggleLabel'),
+      voiceStatusLabel: document.getElementById('voiceStatusLabel'),
+      speakTamilBtn: document.getElementById('speakTamilBtn'),
+      modeFontPreviewBtn: document.getElementById('modeFontPreviewBtn'),
+      modeRawCodeBtn: document.getElementById('modeRawCodeBtn'),
+      fallbackSimCheckbox: document.getElementById('fallbackSimCheckbox'),
+      presetButtonsContainer: document.getElementById('presetButtonsContainer'),
+      saveToHistoryBtn: document.getElementById('saveToHistoryBtn'),
+      clearStudioBtn: document.getElementById('clearStudioBtn'),
+      pushCurrentToSheetBtn: document.getElementById('pushCurrentToSheetBtn'),
+      pushCurrentToSheetBottomBtn: document.getElementById('pushCurrentToSheetBottomBtn'),
+      bulkSourceFont: document.getElementById('bulkSourceFont'),
+      bulkTargetFont: document.getElementById('bulkTargetFont'),
+      bulkInputTextarea: document.getElementById('bulkInputTextarea'),
+      clearBulkBtn: document.getElementById('clearBulkBtn'),
+      convertBulkBtn: document.getElementById('convertBulkBtn'),
+      bulkOutputBox: document.getElementById('bulkOutputBox'),
+      bulkOutputTextarea: document.getElementById('bulkOutputTextarea'),
+      copyBulkOutputBtn: document.getElementById('copyBulkOutputBtn'),
+      waBulkOutputBtn: document.getElementById('waBulkOutputBtn'),
+      pushBulkToSheetBtn: document.getElementById('pushBulkToSheetBtn'),
+      historySearchInput: document.getElementById('historySearchInput'),
+      savedCardsList: document.getElementById('savedCardsList'),
+      historyCountLabel: document.getElementById('historyCountLabel'),
+      navSavedBadge: document.getElementById('navSavedBadge'),
+      exportCsvBtn: document.getElementById('exportCsvBtn'),
+      exportJsonBtn: document.getElementById('exportJsonBtn'),
+      printSheetBtn: document.getElementById('printSheetBtn'),
+      pushHistoryToSheetBtn: document.getElementById('pushHistoryToSheetBtn'),
+      clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+      connectionBadge: document.getElementById('connectionBadge'),
+      headerInstallBtn: document.getElementById('headerInstallBtn'),
+      installPwaBtn: document.getElementById('installPwaBtn'),
+      modalWebAppUrl: document.getElementById('modalWebAppUrl'),
+      modalSheetUrl: document.getElementById('modalSheetUrl'),
+      modalSheetTabName: document.getElementById('modalSheetTabName'),
+      saveConnectionConfigBtn: document.getElementById('saveConnectionConfigBtn'),
+      modalTestConnBtn: document.getElementById('modalTestConnBtn'),
+      openGoogleSheetLink: document.getElementById('openGoogleSheetLink'),
+      copyCodeGsBtn: document.getElementById('copyCodeGsBtn'),
+      fullCodeGsPreview: document.getElementById('fullCodeGsPreview'),
+      bannerContainer: document.getElementById('bannerContainer'),
+      bannerBox: document.getElementById('bannerBox'),
+      bannerText: document.getElementById('bannerText'),
+      closeBannerBtn: document.getElementById('closeBannerBtn')
+    };
+
+    const KEYS = {
+      HISTORY: 'tmf_mobile_pwa_history_v1',
+      CONFIG: 'tmf_mobile_pwa_config_v1'
+    };
+
+    const QUICK_PRESETS = [
+      'காவல் துறை',
+      'வண்ணாரப்பேட்டை காவல் நிலையம்',
+      'வணக்கம்',
+      'நன்றி',
+      'புகார் மனு',
+      'விசாரணை அறிக்கை',
+      'குற்ற எண் 248/2026',
+      'பணிவுடன் கேட்டுக்கொள்ளப்படுகிறது'
+    ];
+
+    let isSyncing = false;
+    let historyItems = [];
+    let bulkConvertedRows = [];
+    let sheetConfig = {
+      webAppUrl: '',
+      sheetUrl: 'https://docs.google.com/spreadsheets/d/10hPgy_Hh5lNn615bWJ76F_KxaQxI27NrjWyQCJZsMAU/edit',
+      sheetTabName: ''
+    };
+
+    // Tab Switching Logic (4 Bottom Navigation Tabs)
+    const tabPanels = {
+      converter: document.getElementById('tabPanelConverter'),
+      bulk: document.getElementById('tabPanelBulk'),
+      saved: document.getElementById('tabPanelSaved'),
+      connect: document.getElementById('tabPanelConnect')
+    };
+
+    function switchAppTab(tabKey) {
+      Object.entries(tabPanels).forEach(([key, panel]) => {
+        if (!panel) return;
+        panel.classList.toggle('hidden', key !== tabKey);
+      });
+
+      document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-tab') === tabKey;
+        btn.className = isActive
+          ? 'nav-tab-btn tap-target rounded-xl flex flex-col items-center justify-center py-1 text-indigo-700 bg-indigo-50 font-bold transition cursor-pointer relative'
+          : 'nav-tab-btn tap-target rounded-xl flex flex-col items-center justify-center py-1 text-slate-600 hover:bg-slate-50 font-semibold transition cursor-pointer relative';
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        switchAppTab(btn.getAttribute('data-tab'));
+      });
+    });
+
+    function showBanner(msg, type = 'info') {
+      ui.bannerContainer.classList.remove('hidden');
+      ui.bannerText.textContent = msg;
+      const palette = {
+        info: 'bg-indigo-50 text-indigo-950 border-indigo-200',
+        success: 'bg-emerald-50 text-emerald-950 border-emerald-200',
+        warning: 'bg-amber-50 text-amber-950 border-amber-200',
+        error: 'bg-rose-50 text-rose-950 border-rose-200'
+      };
+      ui.bannerBox.className =
+        'rounded-xl px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 border shadow-xs ' +
+        (palette[type] || palette.info);
+    }
+
+    function hideBanner() {
+      ui.bannerContainer.classList.add('hidden');
+    }
+
+    function updateTamilStats() {
+      const val = ui.colTamil.value.trim();
+      const words = val ? val.split(/\s+/).length : 0;
+      ui.tamilStatsLabel.textContent = `${words} சொற்கள்`;
+    }
+
+    function applyTamilToAllFonts(tamilStr, skipField = '') {
+      if (skipField !== 'tamil') ui.colTamil.value = tamilStr;
+      if (skipField !== 'sakal') ui.colSakal.value = tamilStr;
+      if (skipField !== 'mangai') ui.colMangai.value = tamilToMCLMangai(tamilStr);
+      if (skipField !== 'vaidhegi') ui.colVaidhegi.value = tamilToMCLVaidhegi(tamilStr);
+      if (skipField !== 'bamini') ui.colBamini.value = tamilToBamini(tamilStr);
+      updateTamilStats();
+    }
+
+    function triggerTranslation(text, fromLang, toLang) {
+      clearTimeout(translateTimer);
+      const trimmed = text.trim();
+      if (!trimmed) {
+        if (toLang === 'en') ui.colEnglish.value = '';
+        ui.translationBadge.textContent = 'English ↔ Tamil Auto Sync';
+        return;
+      }
+
+      ui.translationBadge.textContent = 'மொழிபெயர்க்கிறது...';
+      translateTimer = setTimeout(async () => {
+        const translated = await translateBiDirectional(trimmed, fromLang, toLang);
+        if (translated) {
+          isSyncing = true;
+          try {
+            if (toLang === 'en') {
+              ui.colEnglish.value = translated;
+            } else if (toLang === 'ta') {
+              applyTamilToAllFonts(translated);
+            }
+            ui.translationBadge.textContent = 'மொழிபெயர்ப்பு தயார் ✓';
+          } finally {
+            isSyncing = false;
+          }
+        } else {
+          ui.translationBadge.textContent = 'ஆஃப்லைன் / கைமுறை';
+        }
+      }, 360);
+    }
+
+    function onColumnChanged(colKey) {
+      if (isSyncing) return;
+      isSyncing = true;
+
+      try {
+        const valueMap = {
+          tamil: ui.colTamil.value,
+          english: ui.colEnglish.value,
+          sakal: ui.colSakal.value,
+          mangai: ui.colMangai.value,
+          vaidhegi: ui.colVaidhegi.value,
+          bamini: ui.colBamini.value
+        };
+
+        const currentVal = valueMap[colKey] || '';
+        if (!currentVal.trim()) {
+          ui.colTamil.value = '';
+          ui.colEnglish.value = '';
+          ui.colSakal.value = '';
+          ui.colMangai.value = '';
+          ui.colVaidhegi.value = '';
+          ui.colBamini.value = '';
+          updateTamilStats();
+          ui.translationBadge.textContent = 'English ↔ Tamil Auto Sync';
+          return;
+        }
+
+        switch (colKey) {
+          case 'tamil':
+            applyTamilToAllFonts(currentVal, 'tamil');
+            triggerTranslation(currentVal, 'ta', 'en');
+            break;
+          case 'sakal':
+            applyTamilToAllFonts(currentVal, 'sakal');
+            triggerTranslation(currentVal, 'ta', 'en');
+            break;
+          case 'mangai': {
+            const decoded = mclMangaiToTamil(currentVal);
+            applyTamilToAllFonts(decoded, 'mangai');
+            triggerTranslation(decoded, 'ta', 'en');
+            break;
+          }
+          case 'vaidhegi': {
+            const decoded = mclVaidhegiToTamil(currentVal);
+            applyTamilToAllFonts(decoded, 'vaidhegi');
+            triggerTranslation(decoded, 'ta', 'en');
+            break;
+          }
+          case 'bamini': {
+            const decoded = baminiToTamil(currentVal);
+            applyTamilToAllFonts(decoded, 'bamini');
+            triggerTranslation(decoded, 'ta', 'en');
+            break;
+          }
+          case 'english':
+            triggerTranslation(currentVal, 'en', 'ta');
+            break;
+        }
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    ui.colTamil.addEventListener('input', () => onColumnChanged('tamil'));
+    ui.colEnglish.addEventListener('input', () => onColumnChanged('english'));
+    ui.colSakal.addEventListener('input', () => onColumnChanged('sakal'));
+    ui.colMangai.addEventListener('input', () => onColumnChanged('mangai'));
+    ui.colVaidhegi.addEventListener('input', () => onColumnChanged('vaidhegi'));
+    ui.colBamini.addEventListener('input', () => onColumnChanged('bamini'));
+
+    /**
+     * =========================================================================
+     * 4. Display Mode Toggle & Quick Presets
+     * =========================================================================
+     */
+    function setDisplayMode(mode) {
+      document.body.classList.remove('mode-font-preview', 'mode-raw-code');
+      if (mode === 'raw') {
+        document.body.classList.add('mode-raw-code');
+        ui.modeRawCodeBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white text-indigo-900 shadow-xs transition cursor-pointer';
+        ui.modeFontPreviewBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold text-indigo-100 hover:text-white transition cursor-pointer';
+      } else {
+        document.body.classList.add('mode-font-preview');
+        ui.modeFontPreviewBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white text-indigo-900 shadow-xs transition cursor-pointer';
+        ui.modeRawCodeBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold text-indigo-100 hover:text-white transition cursor-pointer';
+      }
+    }
+
+    ui.modeFontPreviewBtn.addEventListener('click', () => setDisplayMode('preview'));
+    ui.modeRawCodeBtn.addEventListener('click', () => setDisplayMode('raw'));
+
+    ui.fallbackSimCheckbox.addEventListener('change', (e) => {
+      document.body.classList.toggle('fallback-sim', e.target.checked);
+    });
+
+    QUICK_PRESETS.forEach((phrase) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = phrase;
+      btn.className = 'shrink-0 px-3 py-2 rounded-xl bg-indigo-50/70 hover:bg-indigo-100 active:bg-indigo-200 text-indigo-900 border border-indigo-200/80 text-xs font-semibold transition cursor-pointer';
+      btn.addEventListener('click', () => {
+        isSyncing = true;
+        try {
+          applyTamilToAllFonts(phrase);
+        } finally {
+          isSyncing = false;
+        }
+        triggerTranslation(phrase, 'ta', 'en');
+        showBanner(`"${phrase}" ஏற்றப்பட்டது!`, 'info');
+      });
+      ui.presetButtonsContainer.appendChild(btn);
+    });
+
+    /**
+     * =========================================================================
+     * 5. Voice Typing (ta-IN) & Tamil Speech Synthesis
+     * =========================================================================
+     */
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognizer = null;
+    let listeningActive = false;
+
+    if (SpeechRec) {
+      recognizer = new SpeechRec();
+      recognizer.lang = 'ta-IN';
+      recognizer.interimResults = true;
+      recognizer.continuous = true;
+
+      recognizer.onstart = () => {
+        listeningActive = true;
+        ui.voiceToggleBtn.classList.add('mic-listening', 'bg-rose-700');
+        ui.voiceToggleLabel.textContent = 'நிறுத்து';
+        ui.voiceStatusLabel.textContent = 'கேட்கிறது... தமிழில் பேசுங்கள்';
+      };
+
+      recognizer.onresult = (event) => {
+        let finalChunk = '';
+        let interimChunk = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const txt = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalChunk += txt + ' ';
+          else interimChunk += txt;
+        }
+
+        const base = ui.colTamil.dataset.voicePrefix || '';
+        const merged = `${base}${finalChunk}${interimChunk}`.trim();
+
+        isSyncing = true;
+        try {
+          applyTamilToAllFonts(merged);
+        } finally {
+          isSyncing = false;
+        }
+
+        if (finalChunk.trim()) {
+          ui.colTamil.dataset.voicePrefix = `${base}${finalChunk}`;
+          triggerTranslation(merged, 'ta', 'en');
+        }
+      };
+
+      recognizer.onerror = (e) => {
+        ui.voiceStatusLabel.textContent = `Voice பிழை: ${e.error}`;
+        showBanner(`மைக் பிழை (${e.error}). அனுமதியைச் சரிபார்க்கவும்.`, 'warning');
+      };
+
+      recognizer.onend = () => {
+        listeningActive = false;
+        ui.voiceToggleBtn.classList.remove('mic-listening', 'bg-rose-700');
+        ui.voiceToggleLabel.textContent = 'தமிழ் பேசு';
+        ui.voiceStatusLabel.textContent = 'Voice: தயார் (ta-IN)';
+        delete ui.colTamil.dataset.voicePrefix;
+      };
+    } else {
+      ui.voiceStatusLabel.textContent = 'Voice Typing: Chrome உலாவி தேவை';
+    }
+
+    ui.voiceToggleBtn.addEventListener('click', () => {
+      switchAppTab('converter');
+      if (!recognizer) {
+        showBanner('உங்கள் உலாவியில் Voice Typing இல்லை. Android Chrome பயன்படுத்தவும்.', 'warning');
+        return;
+      }
+      if (listeningActive) {
+        recognizer.stop();
+      } else {
+        const existing = ui.colTamil.value.trim();
+        ui.colTamil.dataset.voicePrefix = existing ? existing + ' ' : '';
+        try {
+          recognizer.start();
+        } catch (_) {
+          recognizer.stop();
+        }
+      }
+    });
+
+    ui.speakTamilBtn.addEventListener('click', () => {
+      const text = ui.colTamil.value.trim();
+      if (!text) {
+        showBanner('வாசிப்பதற்குத் தமிழ் வார்த்தைகளை உள்ளிடவும்.', 'warning');
+        return;
+      }
+      if (!('speechSynthesis' in window)) {
+        showBanner('இந்த உலாவியில் வாசிப்பு ஆதரவு இல்லை.', 'warning');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ta-IN';
+      utter.rate = 0.95;
+      window.speechSynthesis.speak(utter);
+    });
+
+    /**
+     * =========================================================================
+     * 6. Copy, WhatsApp Share, Bulk Multi-Source Converter & Saved Cards
+     * =========================================================================
+     */
+    function copyTextSafe(text, message = 'நகலெடுக்கப்பட்டது!') {
+      if (!text) {
+        showBanner('நகலெடுக்க எந்த உரையும் இல்லை.', 'warning');
+        return;
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showBanner(message, 'success');
+      } catch (_) {
+        showBanner('நகலெடுக்க முடியவில்லை.', 'error');
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    function shareToWhatsApp(text) {
+      if (!text || !text.trim()) {
+        showBanner('WhatsApp-ல் பகிர எந்த உரையும் இல்லை.', 'warning');
+        return;
+      }
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(text.trim())}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const el = document.getElementById(btn.getAttribute('data-copy-id'));
+        if (el) copyTextSafe(el.value, 'நகலெடுக்கப்பட்டது! ஒட்டுவதற்கு (Paste) தயார்.');
+      });
+    });
+
+    document.querySelectorAll('.wa-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const el = document.getElementById(btn.getAttribute('data-wa-id'));
+        if (el) shareToWhatsApp(el.value);
+      });
+    });
+
+    function buildRowPayload(tamilText, englishText = '') {
+      const cleanTamil = (tamilText || '').trim();
+      return {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        tamil: cleanTamil,
+        english: (englishText || '').trim(),
+        sakalBharati: cleanTamil,
+        mclMangai: tamilToMCLMangai(cleanTamil),
+        mclVaidhegi: tamilToMCLVaidhegi(cleanTamil),
+        bamini: tamilToBamini(cleanTamil),
+        createdAt: new Date().toISOString()
+      };
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Multi-Source / Multi-Target Bulk Converter
+    ui.convertBulkBtn.addEventListener('click', async () => {
+      const rawLines = ui.bulkInputTextarea.value.split(/\r?\n/);
+      const nonEmpty = rawLines.map((l) => l.trim()).filter(Boolean);
+
+      if (nonEmpty.length === 0) {
+        showBanner('மாற்றுவதற்கு உரையை ஒட்டவும் (Paste).', 'warning');
+        return;
+      }
+
+      const srcFont = ui.bulkSourceFont.value;
+      const tgtFont = ui.bulkTargetFont.value;
+
+      showBanner(`${nonEmpty.length} வரிகள் மாற்றப்படுகின்றன...`, 'info');
+      bulkConvertedRows = [];
+      const outputLines = [];
+
+      for (const line of rawLines) {
+        if (!line.trim()) {
+          outputLines.push('');
+          continue;
+        }
+
+        // 1. Decode source to Tamil Unicode
+        let tamilUnicode = line;
+        if (srcFont === 'mangai') tamilUnicode = mclMangaiToTamil(line);
+        else if (srcFont === 'vaidhegi') tamilUnicode = mclVaidhegiToTamil(line);
+        else if (srcFont === 'bamini') tamilUnicode = baminiToTamil(line);
+
+        // 2. Translate if needed
+        let enText = '';
+        if (tgtFont === 'english') {
+          enText = await translateBiDirectional(tamilUnicode, 'ta', 'en');
+        }
+
+        const payload = buildRowPayload(tamilUnicode, enText);
+        bulkConvertedRows.push(payload);
+
+        // 3. Pick target output
+        if (tgtFont === 'mangai') outputLines.push(payload.mclMangai);
+        else if (tgtFont === 'vaidhegi') outputLines.push(payload.mclVaidhegi);
+        else if (tgtFont === 'bamini') outputLines.push(payload.bamini);
+        else if (tgtFont === 'sakal') outputLines.push(payload.sakalBharati);
+        else if (tgtFont === 'english') outputLines.push(payload.english || tamilUnicode);
+        else outputLines.push(payload.tamil);
+      }
+
+      ui.bulkOutputTextarea.value = outputLines.join('\n');
+      ui.bulkOutputBox.classList.remove('hidden');
+      showBanner(`${bulkConvertedRows.length} வரிகள் வெற்றிகரமாக மாற்றப்பட்டன!`, 'success');
+    });
+
+    ui.clearBulkBtn.addEventListener('click', () => {
+      ui.bulkInputTextarea.value = '';
+      ui.bulkOutputTextarea.value = '';
+      ui.bulkOutputBox.classList.add('hidden');
+      bulkConvertedRows = [];
+    });
+
+    ui.copyBulkOutputBtn.addEventListener('click', () => {
+      copyTextSafe(ui.bulkOutputTextarea.value, 'மொத்த வெளியீடு நகலெடுக்கப்பட்டது!');
+    });
+
+    ui.waBulkOutputBtn.addEventListener('click', () => {
+      shareToWhatsApp(ui.bulkOutputTextarea.value);
+    });
+
+    ui.pushBulkToSheetBtn.addEventListener('click', async () => {
+      if (bulkConvertedRows.length === 0) {
+        showBanner('முதலில் "அனைத்து வரிகளையும் மாற்று" என்பதைத் தட்டவும்.', 'warning');
+        return;
+      }
+      historyItems = [...bulkConvertedRows, ...historyItems];
+      saveHistoryState();
+      await sendRowsToGoogleSheet(bulkConvertedRows);
+    });
+
+    // Saved History Mobile Cards
+    function loadSavedData() {
+      try {
+        const rawConfig = localStorage.getItem(KEYS.CONFIG);
+        if (rawConfig) sheetConfig = { ...sheetConfig, ...JSON.parse(rawConfig) };
+      } catch (_) {}
+
+      try {
+        const rawHistory = localStorage.getItem(KEYS.HISTORY);
+        historyItems = rawHistory ? JSON.parse(rawHistory) : [];
+        if (!Array.isArray(historyItems)) historyItems = [];
+      } catch (_) {
+        historyItems = [];
+      }
+
+      syncConfigInputs();
+      updateConnectionBadge();
+      renderSavedCards();
+    }
+
+    function saveHistoryState() {
+      localStorage.setItem(KEYS.HISTORY, JSON.stringify(historyItems));
+      renderSavedCards();
+    }
+
+    function renderSavedCards() {
+      const q = (ui.historySearchInput.value || '').trim().toLowerCase();
+      const filtered = q
+        ? historyItems.filter((item) =>
+            [item.tamil, item.english, item.sakalBharati, item.mclMangai, item.mclVaidhegi, item.bamini]
+              .some((v) => String(v || '').toLowerCase().includes(q))
+          )
+        : historyItems;
+
+      ui.historyCountLabel.textContent = String(filtered.length);
+      if (historyItems.length > 0) {
+        ui.navSavedBadge.textContent = String(historyItems.length);
+        ui.navSavedBadge.classList.remove('hidden');
+      } else {
+        ui.navSavedBadge.classList.add('hidden');
+      }
+
+      if (filtered.length === 0) {
+        ui.savedCardsList.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-400">
+            ${q ? 'தேடல் வார்த்தைக்குப் பொருந்தும் பதிவுகள் இல்லை.' : 'சேமிக்கப்பட்ட பதிவுகள் இல்லை. "மாற்றி" பகுதியில் தட்டச்சு செய்து "💾 சேமிப்பில் வை" என்பதைத் தட்டவும்.'}
+          </div>
+        `;
+        return;
+      }
+
+      ui.savedCardsList.innerHTML = filtered
+        .map((item, idx) => `
+          <article class="bg-white rounded-2xl border border-slate-200 shadow-xs p-3.5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2">
+              <div class="min-w-0">
+                <span class="text-[10px] font-bold text-indigo-600">#${idx + 1} • தமிழ் Unicode</span>
+                <p class="text-sm font-bold text-slate-900 break-words">${escapeHtml(item.tamil)}</p>
+                ${item.english ? `<p class="text-xs text-slate-500 mt-0.5 break-words">${escapeHtml(item.english)}</p>` : ''}
+              </div>
+              <div class="flex items-center gap-1 shrink-0 no-print">
+                <button type="button" onclick="loadFromHistory('${item.id}')" class="tap-target px-2.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold cursor-pointer">
+                  ஏற்று
+                </button>
+                <button type="button" onclick="removeHistoryItem('${item.id}')" class="tap-target px-2.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold cursor-pointer">
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2 text-xs">
+              <div class="rounded-xl bg-amber-50/60 border border-amber-200/70 p-2.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="text-[10px] font-bold text-amber-800 block">MCL Mangai</span>
+                  <span class="font-mcl-mangai text-slate-900 break-all">${escapeHtml(item.mclMangai)}</span>
+                </div>
+                <button type="button" onclick="copyFieldVal('${item.id}', 'mclMangai')" class="tap-target px-2.5 rounded-lg bg-white border border-amber-200 text-amber-900 text-[11px] font-bold shrink-0 cursor-pointer">
+                  நகல்
+                </button>
+              </div>
+
+              <div class="rounded-xl bg-purple-50/60 border border-purple-200/70 p-2.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="text-[10px] font-bold text-purple-800 block">MCL Vaidhegi</span>
+                  <span class="font-mcl-vaidhegi text-slate-900 break-all">${escapeHtml(item.mclVaidhegi)}</span>
+                </div>
+                <button type="button" onclick="copyFieldVal('${item.id}', 'mclVaidhegi')" class="tap-target px-2.5 rounded-lg bg-white border border-purple-200 text-purple-900 text-[11px] font-bold shrink-0 cursor-pointer">
+                  நகல்
+                </button>
+              </div>
+
+              <div class="rounded-xl bg-emerald-50/60 border border-emerald-200/70 p-2.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="text-[10px] font-bold text-emerald-800 block">Bamini</span>
+                  <span class="font-bamini text-slate-900 break-all">${escapeHtml(item.bamini)}</span>
+                </div>
+                <button type="button" onclick="copyFieldVal('${item.id}', 'bamini')" class="tap-target px-2.5 rounded-lg bg-white border border-emerald-200 text-emerald-900 text-[11px] font-bold shrink-0 cursor-pointer">
+                  நகல்
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-1 no-print">
+              <button type="button" onclick="copyHistoryRow('${item.id}')" class="tap-target px-3 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold cursor-pointer">
+                அனைத்தும் நகல்
+              </button>
+              <button type="button" onclick="shareHistoryRowWa('${item.id}')" class="tap-target px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">
+                WhatsApp பகிர்
+              </button>
+            </div>
+          </article>
+        `)
+        .join('');
+    }
+
+    window.copyFieldVal = function (id, field) {
+      const found = historyItems.find((x) => x.id === id);
+      if (found && found[field]) copyTextSafe(found[field], `${field} நகலெடுக்கப்பட்டது!`);
+    };
+
+    window.loadFromHistory = function (id) {
+      const found = historyItems.find((x) => x.id === id);
+      if (!found) return;
+      isSyncing = true;
+      try {
+        ui.colTamil.value = found.tamil || '';
+        ui.colEnglish.value = found.english || '';
+        ui.colSakal.value = found.sakalBharati || '';
+        ui.colMangai.value = found.mclMangai || '';
+        ui.colVaidhegi.value = found.mclVaidhegi || '';
+        ui.colBamini.value = found.bamini || '';
+        updateTamilStats();
+      } finally {
+        isSyncing = false;
+      }
+      switchAppTab('converter');
+      showBanner('பதிவு மாற்றியில் ஏற்றப்பட்டது!', 'info');
+    };
+
+    window.copyHistoryRow = function (id) {
+      const found = historyItems.find((x) => x.id === id);
+      if (!found) return;
+      const text = [
+        `தமிழ்: ${found.tamil}`,
+        `English: ${found.english}`,
+        `Sakal Bharati: ${found.sakalBharati}`,
+        `MCL Mangai: ${found.mclMangai}`,
+        `MCL Vaidhegi: ${found.mclVaidhegi}`,
+        `Bamini: ${found.bamini}`
+      ].join('\n');
+      copyTextSafe(text, '6 நெடுவரிசை விவரங்களும் நகலெடுக்கப்பட்டன!');
+    };
+
+    window.shareHistoryRowWa = function (id) {
+      const found = historyItems.find((x) => x.id === id);
+      if (!found) return;
+      const text = [
+        `*தமிழ்:* ${found.tamil}`,
+        found.english ? `*English:* ${found.english}` : '',
+        `*MCL Mangai:* ${found.mclMangai}`,
+        `*MCL Vaidhegi:* ${found.mclVaidhegi}`,
+        `*Bamini:* ${found.bamini}`
+      ].filter(Boolean).join('\n');
+      shareToWhatsApp(text);
+    };
+
+    window.removeHistoryItem = function (id) {
+      historyItems = historyItems.filter((x) => x.id !== id);
+      saveHistoryState();
+      showBanner('பதிவு நீக்கப்பட்டது.', 'info');
+    };
+
+    ui.saveToHistoryBtn.addEventListener('click', () => {
+      const row = buildRowPayload(ui.colTamil.value, ui.colEnglish.value);
+      if (!row.tamil && !row.english) {
+        showBanner('சேமிப்பதற்கு முன்பு வார்த்தையை உள்ளிடவும்.', 'warning');
+        return;
+      }
+      historyItems.unshift(row);
+      saveHistoryState();
+      showBanner('பதிவு சேமிக்கப்பட்டது!', 'success');
+    });
+
+    ui.clearStudioBtn.addEventListener('click', () => {
+      isSyncing = true;
+      try {
+        ui.colTamil.value = '';
+        ui.colEnglish.value = '';
+        ui.colSakal.value = '';
+        ui.colMangai.value = '';
+        ui.colVaidhegi.value = '';
+        ui.colBamini.value = '';
+        updateTamilStats();
+        ui.translationBadge.textContent = 'English ↔ Tamil Auto Sync';
+      } finally {
+        isSyncing = false;
+      }
+      showBanner('அனைத்துக் கட்டங்களும் காலி செய்யப்பட்டன.', 'info');
+    });
+
+    ui.historySearchInput.addEventListener('input', renderSavedCards);
+
+    ui.clearHistoryBtn.addEventListener('click', () => {
+      if (historyItems.length === 0) return;
+      historyItems = [];
+      saveHistoryState();
+      showBanner('சேமிப்புப் பட்டியல் காலி செய்யப்பட்டது.', 'info');
+    });
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    ui.exportCsvBtn.addEventListener('click', () => {
+      if (historyItems.length === 0) {
+        showBanner('ஏற்றுமதி செய்ய பதிவுகள் இல்லை.', 'warning');
+        return;
+      }
+      const headers = ['Tamil Unicode', 'English', 'Sakal Bharati', 'MCL Mangai', 'MCL Vaidhegi', 'Bamini'];
+      const csvEscape = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+      const lines = [
+        headers.map(csvEscape).join(','),
+        ...historyItems.map((r) =>
+          [r.tamil, r.english, r.sakalBharati, r.mclMangai, r.mclVaidhegi, r.bamini].map(csvEscape).join(',')
+        )
+      ];
+      downloadFile('\uFEFF' + lines.join('\r\n'), 'tamil-multifont-mobile.csv', 'text/csv;charset=utf-8;');
+      showBanner('CSV கோப்பு பதிவிறக்கப்பட்டது!', 'success');
+    });
+
+    ui.exportJsonBtn.addEventListener('click', () => {
+      if (historyItems.length === 0) {
+        showBanner('ஏற்றுமதி செய்ய பதிவுகள் இல்லை.', 'warning');
+        return;
+      }
+      downloadFile(JSON.stringify(historyItems, null, 2), 'tamil-multifont-mobile.json', 'application/json;charset=utf-8;');
+      showBanner('JSON கோப்பு பதிவிறக்கப்பட்டது!', 'success');
+    });
+
+    ui.printSheetBtn.addEventListener('click', () => {
+      window.print();
+    });
+
+    /**
+     * =========================================================================
+     * 7. Google Sheet & Apps Script Connection Manager + PWA Install Prompt
+     * =========================================================================
+     */
+    const UPDATED_CODE_GS = `/**
+ * Google Sheet + Mobile Web App + Two-Way Sync (Code.gs)
+ * Columns: A=Tamil Unicode, B=English, C=Sakal Bharati, D=MCL Mangai, E=MCL Vaidhegi, F=Bamini
+ */
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('தமிழ் Font & மொழிபெயர்ப்பு')
+    .addItem('அனைத்து வரிசைகளையும் புதுப்பி (Update All Rows)', 'updateAllRows')
+    .addToUi();
+}
+
+function handleEdit(e) {
+  if (!e || !e.range) return;
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return;
+  try {
+    const sheet = e.range.getSheet();
+    const startRow = Math.max(2, e.range.getRow());
+    const numRows = e.range.getNumRows();
+    const editedCol = e.range.getColumn();
+    if (editedCol >= 1 && editedCol <= 6) {
+      syncRowsFromColumn(sheet, startRow, numRows, editedCol);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function updateAllRows() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  const lastRow = sheet.getLastRow();
+  if (lastRow >= 2) {
+    syncRowsFromColumn(sheet, 2, lastRow - 1, 1);
+  }
+}
+
+function syncRowsFromColumn(sheet, startRow, numRows, sourceCol) {
+  const sourceValues = sheet.getRange(startRow, sourceCol, numRows, 1).getValues();
+  const colA = [], colB = [], colC = [], colD = [], colE = [], colF = [];
+
+  for (let i = 0; i < sourceValues.length; i++) {
+    const inputText = sourceValues[i][0] ? String(sourceValues[i][0]).trim() : '';
+    if (!inputText) {
+      colA.push(['']); colB.push(['']); colC.push(['']);
+      colD.push(['']); colE.push(['']); colF.push(['']);
+      continue;
+    }
+
+    let unicodeTamil = '';
+    let englishText = '';
+
+    if (sourceCol === 1 || sourceCol === 3) {
+      unicodeTamil = inputText;
+    } else if (sourceCol === 2) {
+      englishText = inputText;
+      try { unicodeTamil = LanguageApp.translate(inputText, 'en', 'ta'); } catch (_) { unicodeTamil = inputText; }
+    } else if (sourceCol === 4) {
+      unicodeTamil = mclMangaiToTamil(inputText);
+    } else if (sourceCol === 5) {
+      unicodeTamil = mclVaidhegiToTamil(inputText);
+    } else if (sourceCol === 6) {
+      unicodeTamil = baminiToTamil(inputText);
+    }
+
+    if (sourceCol !== 2) {
+      try { englishText = LanguageApp.translate(unicodeTamil, 'ta', 'en'); } catch (_) { englishText = ''; }
+    }
+
+    colA.push([sourceCol === 1 ? inputText : unicodeTamil]);
+    colB.push([englishText]);
+    colC.push([sourceCol === 3 ? inputText : unicodeTamil]);
+    colD.push([sourceCol === 4 ? inputText : tamilToMCLMangai(unicodeTamil)]);
+    colE.push([sourceCol === 5 ? inputText : tamilToMCLVaidhegi(unicodeTamil)]);
+    colF.push([sourceCol === 6 ? inputText : tamilToBamini(unicodeTamil)]);
+  }
+
+  sheet.getRange(startRow, 1, numRows, 1).setValues(colA);
+  sheet.getRange(startRow, 2, numRows, 1).setValues(colB);
+  sheet.getRange(startRow, 3, numRows, 1).setValues(colC);
+  sheet.getRange(startRow, 4, numRows, 1).setValues(colD);
+  sheet.getRange(startRow, 5, numRows, 1).setValues(colE);
+  sheet.getRange(startRow, 6, numRows, 1).setValues(colF);
+
+  sheet.getRange(startRow, 3, numRows, 1).setFontFamily('Sakal Bharati');
+  sheet.getRange(startRow, 4, numRows, 1).setFontFamily('MCL Mangai');
+  sheet.getRange(startRow, 5, numRows, 1).setFontFamily('MCL Vaidhegi');
+  sheet.getRange(startRow, 6, numRows, 1).setFontFamily('Bamini');
+}
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents || '{}');
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = payload.sheetTabName ? (ss.getSheetByName(payload.sheetTabName) || ss.getSheets()[0]) : ss.getSheets()[0];
+
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(['தமிழ் வார்த்தைகள்', 'ஆங்கில மொழிபெயர்ப்பு', 'சகல்பாரதி', 'MCL Mangai', 'MCL Vaidhegi', 'Bamini']);
+    }
+
+    const rows = Array.isArray(payload.rows) ? payload.rows : [];
+    const startRow = sheet.getLastRow() + 1;
+    const output = [];
+
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i] || {};
+      const t = String(r.tamil || '').trim();
+      const en = String(r.english || '').trim();
+      const sb = String(r.sakalBharati || t).trim();
+      const mg = String(r.mclMangai || '').trim();
+      const vd = String(r.mclVaidhegi || '').trim();
+      const bm = String(r.bamini || '').trim();
+      if (!t && !en && !mg && !vd && !bm) continue;
+      output.push([t, en, sb, mg, vd, bm]);
+    }
+
+    if (output.length > 0) {
+      sheet.getRange(startRow, 1, output.length, 6).setValues(output);
+      sheet.getRange(startRow, 3, output.length, 1).setFontFamily('Sakal Bharati');
+      sheet.getRange(startRow, 4, output.length, 1).setFontFamily('MCL Mangai');
+      sheet.getRange(startRow, 5, output.length, 1).setFontFamily('MCL Vaidhegi');
+      sheet.getRange(startRow, 6, output.length, 1).setFontFamily('Bamini');
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, count: output.length }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet() {
+  return ContentService.createTextOutput('OK - Tamil Multi-Font Mobile App Connected')
+    .setMimeType(ContentService.MimeType.TEXT);
+}
+
+function tamilToMCLMangai(text) {
+  return (text || '').split('ங்').join('’;');
+}
+function tamilToMCLVaidhegi(text) {
+  return (text || '').split('ங்').join('’;').split('ஹ').join('~').split('ஷ').join('c&');
+}
+function tamilToBamini(text) {
+  return (text || '').split('ங்').join('q;').split('டி').join('b').split('டீ').join('B');
+}
+function mclMangaiToTamil(text) {
+  return (text || '').split('’;').join('ங்');
+}
+function mclVaidhegiToTamil(text) {
+  return (text || '').split('’;').join('ங்').split('~').join('ஹ').split('c&').join('ஷ');
+}
+function baminiToTamil(text) {
+  return (text || '').split('q;').join('ங்').split('b').join('டி').split('B').join('டீ');
+}`;
+
+    ui.fullCodeGsPreview.textContent = UPDATED_CODE_GS;
+
+    function syncConfigInputs() {
+      ui.modalWebAppUrl.value = sheetConfig.webAppUrl || '';
+      ui.modalSheetUrl.value = sheetConfig.sheetUrl || '';
+      ui.modalSheetTabName.value = sheetConfig.sheetTabName || '';
+      ui.openGoogleSheetLink.href = sheetConfig.sheetUrl || '#';
+    }
+
+    function updateConnectionBadge() {
+      if (sheetConfig.webAppUrl) {
+        ui.connectionBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-400/25 text-emerald-100 border border-emerald-300/40 shrink-0';
+        ui.connectionBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>Linked';
+      } else {
+        ui.connectionBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-400/20 text-amber-100 border border-amber-300/40 shrink-0';
+        ui.connectionBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>Local';
+      }
+    }
+
+    ui.saveConnectionConfigBtn.addEventListener('click', () => {
+      sheetConfig = {
+        webAppUrl: ui.modalWebAppUrl.value.trim(),
+        sheetUrl: ui.modalSheetUrl.value.trim(),
+        sheetTabName: ui.modalSheetTabName.value.trim()
+      };
+      localStorage.setItem(KEYS.CONFIG, JSON.stringify(sheetConfig));
+      syncConfigInputs();
+      updateConnectionBadge();
+      showBanner('Google Sheet & Web App இணைப்பு சேமிக்கப்பட்டது!', 'success');
+    });
+
+    ui.modalTestConnBtn.addEventListener('click', async () => {
+      const url = ui.modalWebAppUrl.value.trim() || sheetConfig.webAppUrl;
+      if (!url) {
+        showBanner('முதலில் Web App URL-ஐ உள்ளிடவும்.', 'warning');
+        return;
+      }
+      showBanner('Web App இணைப்பு சோதிக்கப்படுகிறது...', 'info');
+      try {
+        const res = await fetch(url);
+        const txt = await res.text();
+        showBanner(`இணைப்பு வெற்றி: ${txt.slice(0, 100)}`, 'success');
+      } catch (err) {
+        showBanner(`இணைப்பு தோல்வி: ${err.message}`, 'error');
+      }
+    });
+
+    async function sendRowsToGoogleSheet(rows) {
+      if (!Array.isArray(rows) || rows.length === 0) {
+        showBanner('அனுப்புவதற்குத் தரவுகள் இல்லை.', 'warning');
+        return;
+      }
+      if (!sheetConfig.webAppUrl) {
+        showBanner('பதிவு மொபைலில் சேமிக்கப்பட்டது! Google Sheet-க்கு அனுப்ப "இணைப்பு" பகுதியில் Web App URL சேர்க்கவும்.', 'warning');
+        return;
+      }
+
+      showBanner(`${rows.length} வரி(கள்) Google Sheet-க்கு அனுப்பப்படுகின்றன...`, 'info');
+      try {
+        await fetch(sheetConfig.webAppUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sheetTabName: sheetConfig.sheetTabName || '',
+            rows
+          })
+        });
+        showBanner(`${rows.length} வரி(கள்) Google Sheet-க்கு அனுப்பப்பட்டன!`, 'success');
+      } catch (err) {
+        showBanner(`Google Sheet பிழை: ${err.message}`, 'error');
+      }
+    }
+
+    async function handlePushCurrent() {
+      const row = buildRowPayload(ui.colTamil.value, ui.colEnglish.value);
+      if (!row.tamil && !row.english) {
+        showBanner('முதலில் வார்த்தை அல்லது வாக்கியத்தை உள்ளிடவும்.', 'warning');
+        return;
+      }
+      historyItems.unshift(row);
+      saveHistoryState();
+      await sendRowsToGoogleSheet([row]);
+    }
+
+    ui.pushCurrentToSheetBtn.addEventListener('click', handlePushCurrent);
+    ui.pushCurrentToSheetBottomBtn.addEventListener('click', handlePushCurrent);
+
+    ui.pushHistoryToSheetBtn.addEventListener('click', async () => {
+      await sendRowsToGoogleSheet(historyItems);
+    });
+
+    ui.copyCodeGsBtn.addEventListener('click', () => {
+      copyTextSafe(UPDATED_CODE_GS, 'முழு Code.gs குறியீடு நகலெடுக்கப்பட்டது!');
+    });
+
+    async function triggerInstallPrompt() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          showBanner('மொபைல் ஆப் நிறுவப்படுகிறது!', 'success');
+          ui.headerInstallBtn.classList.add('hidden');
+        }
+        deferredInstallPrompt = null;
+      } else {
+        switchAppTab('connect');
+        showBanner('உலாவியின் மெனுவில் (⋮) "Add to Home screen / Install app" என்பதைத் தட்டவும்.', 'info');
+      }
+    }
+
+    ui.headerInstallBtn.addEventListener('click', triggerInstallPrompt);
+    ui.installPwaBtn.addEventListener('click', triggerInstallPrompt);
+    ui.closeBannerBtn.addEventListener('click', hideBanner);
+
+    // தொடக்கத் துவக்கம்
+    loadSavedData();
+    updateTamilStats();
+  </script>
+</body>
+</html>

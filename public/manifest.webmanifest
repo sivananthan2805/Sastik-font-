@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "சஷ்டிக் font",
+  "short_name": "சஷ்டிக் font",
+  "description": "Tamil Unicode, English, Sakal Bharati, MCL Mangai, MCL Vaidehi & Bamini Converter with Google Sheet Sync",
+  "theme_color": "#3730a3",
+  "background_color": "#f8fafc",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "start_url": "/",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

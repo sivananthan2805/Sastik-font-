@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif;
+  background-color: #f8fafc;
+  color: #0f172a;
+  overflow-x: hidden;
+  padding-top: var(--safe-top);
+  padding-bottom: calc(5.25rem + var(--safe-bottom));
+}
+
+body.mode-font-preview .font-sakal-bharati {
+  font-family: 'Sakal Bharati', 'Noto Sans Tamil', serif;
+}
+body.mode-font-preview .font-mcl-mangai {
+  font-family: 'MCL Mangai', 'Plus Jakarta Sans', 'Arial', 'Noto Sans Tamil', sans-serif;
+}
+body.mode-font-preview .font-mcl-vaidhegi {
+  font-family: 'MCL Vaidehi', 'Plus Jakarta Sans', 'Arial', 'Noto Sans Tamil', sans-serif;
+}
+body.mode-font-preview .font-bamini {
+  font-family: 'Bamini', 'Plus Jakarta Sans', 'Arial', 'Noto Sans Tamil', sans-serif;
+}
+body.mode-font-preview .font-english-run {
+  font-family: 'Times New Roman', 'Plus Jakarta Sans', 'Arial', sans-serif !important;
+}
+
+body.mode-raw-code .font-sakal-bharati,
+body.mode-raw-code .font-mcl-mangai,
+body.mode-raw-code .font-mcl-vaidhegi,
+body.mode-raw-code .font-bamini {
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.01em;
+}
+
+body.fallback-sim .font-sakal-bharati {
+  font-style: italic;
+  font-weight: 500;
+}
+body.fallback-sim .font-mcl-mangai {
+  color: #78350f;
+}
+body.fallback-sim .font-mcl-vaidhegi {
+  color: #4c1d95;
+}
+body.fallback-sim .font-bamini {
+  color: #064e3b;
+}
+
+.tap-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(225, 29, 72, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(225, 29, 72, 0);
+  }
+}
+
+.mic-listening {
+  animation: pulse-ring 1.4s infinite;
+}
+
+.bottom-nav-safe {
+  padding-bottom: max(0.5rem, var(--safe-bottom));
+}
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  .font-mcl-mangai,
+  .font-mcl-vaidhegi,
+  .font-bamini {
+    font-variant-ligatures: none;
+    letter-spacing: 0;
+    line-height: 1.5;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+  .font-english-run {
+    font-family: 'Times New Roman', 'Plus Jakarta Sans', 'Arial', sans-serif !important;
+  }
+  table {
+    table-layout: fixed;
+    width: 100%;
+    border-collapse: collapse;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  tr,
+  td,
+  th {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}

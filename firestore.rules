@@ -1,0 +1,183 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapOwner() {
+      return isVerifiedUser()
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'sivananthan2805@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrapOwner()
+        || (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidRegistrationDetails(data) {
+      return data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+        && data.mobileNumber is string && data.mobileNumber.size() >= 10 && data.mobileNumber.size() <= 20
+        && data.mobileNumber.matches('^\\+?[0-9]{10,15}$')
+        && data.address is string && data.address.size() >= 5 && data.address.size() <= 400
+        && data.deviceId is string && data.deviceId.size() >= 8 && data.deviceId.size() <= 64
+        && data.deviceId.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidAccessRequest(data) {
+      return data.keys().hasAll([
+          'uid',
+          'email',
+          'displayName',
+          'deviceLabel',
+          'note',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'email',
+          'displayName',
+          'fullName',
+          'mobileNumber',
+          'address',
+          'deviceId',
+          'deviceLabel',
+          'note',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() > 0 && data.email.size() <= 160
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.deviceLabel is string && data.deviceLabel.size() <= 120
+        && data.note is string && data.note.size() <= 200
+        && data.status in ['pending', 'approved', 'blocked']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('fullName' in data) || (data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120))
+        && (!('mobileNumber' in data) || (data.mobileNumber is string && data.mobileNumber.size() >= 10 && data.mobileNumber.size() <= 20 && data.mobileNumber.matches('^\\+?[0-9]{10,15}$')))
+        && (!('address' in data) || (data.address is string && data.address.size() >= 5 && data.address.size() <= 400))
+        && (!('deviceId' in data) || (data.deviceId is string && data.deviceId.size() >= 8 && data.deviceId.size() <= 64 && data.deviceId.matches('^[a-zA-Z0-9_\\-]+$')));
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'createdAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() > 0 && data.email.size() <= 160
+        && data.createdAt is timestamp;
+    }
+
+    // PII-isolated access requests & registration records:
+    // Only the owning verified user or verified admin can read; never blanket readable.
+    // Only the verified owner/admin can list all requests or change approval status.
+    match /access_requests/{userId} {
+      allow get: if isValidId(userId) && isVerifiedUser() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && isValidAccessRequest(incoming())
+        && incoming().keys().hasAll(['fullName', 'mobileNumber', 'address', 'deviceId'])
+        && isValidRegistrationDetails(incoming())
+        && request.auth.uid == userId
+        && incoming().uid == request.auth.uid
+        && incoming().email == request.auth.token.email
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isVerifiedUser()
+        && isValidAccessRequest(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+          || (
+            request.auth.uid == userId
+            && existing().status == 'pending'
+            && incoming().status == 'pending'
+            && incoming().keys().hasAll(['fullName', 'mobileNumber', 'address', 'deviceId'])
+            && isValidRegistrationDetails(incoming())
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName',
+              'fullName',
+              'mobileNumber',
+              'address',
+              'deviceId',
+              'deviceLabel',
+              'note',
+              'updatedAt'
+            ])
+          )
+          || (
+            // If an approved user switches to a new mobile device (or completes missing legacy fields),
+            // require re-approval by dropping status strictly back to 'pending'.
+            request.auth.uid == userId
+            && existing().status == 'approved'
+            && incoming().status == 'pending'
+            && incoming().keys().hasAll(['fullName', 'mobileNumber', 'address', 'deviceId'])
+            && isValidRegistrationDetails(incoming())
+            && (!('deviceId' in existing()) || incoming().deviceId != existing().deviceId)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName',
+              'fullName',
+              'mobileNumber',
+              'address',
+              'deviceId',
+              'deviceLabel',
+              'note',
+              'status',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // Trusted admin records: managed strictly by the bootstrapped owner.
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && isVerifiedUser() && (request.auth.uid == adminUid || isBootstrapOwner());
+      allow list: if isBootstrapOwner();
+      allow create: if isValidId(adminUid)
+        && isBootstrapOwner()
+        && isValidAdminRecord(incoming())
+        && incoming().uid == adminUid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(adminUid) && isBootstrapOwner();
+    }
+  }
+}

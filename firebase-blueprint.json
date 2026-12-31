@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "AccessRequest": {
+      "title": "Access Request",
+      "description": "Tracks registered mobile/web users requesting permission from the app owner to open the application, including name, mobile/SIM number, address, verified email, and bound device ID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the requesting user.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Google account email address.",
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in the owner approval panel.",
+          "maxLength": 120
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Full name entered by the user during registration.",
+          "maxLength": 120
+        },
+        "mobileNumber": {
+          "type": "string",
+          "description": "Registered mobile/SIM phone number (10-15 digits, optional leading +).",
+          "maxLength": 20,
+          "pattern": "^\\+?[0-9]{10,15}$"
+        },
+        "address": {
+          "type": "string",
+          "description": "Residential or station address entered by the user during registration.",
+          "maxLength": 400
+        },
+        "deviceId": {
+          "type": "string",
+          "description": "Unique per-installation device binding ID locked to the approved phone.",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "deviceLabel": {
+          "type": "string",
+          "description": "Friendly description of the mobile or desktop browser requesting access.",
+          "maxLength": 120
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional extra note supplied by the requester.",
+          "maxLength": 200
+        },
+        "status": {
+          "type": "string",
+          "description": "Approval state controlled exclusively by the verified app owner.",
+          "enum": ["pending", "approved", "blocked"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest status update."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "fullName",
+        "mobileNumber",
+        "address",
+        "deviceId",
+        "deviceLabel",
+        "note",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "Admin Record",
+      "description": "Marks an administrator UID managed strictly by the bootstrapped owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the admin.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email of the admin.",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/access_requests/{userId}": {
+      "schema": { "$ref": "#/entities/AccessRequest" },
+      "description": "PII-isolated access control and registration records keyed by Firebase Auth UID. Readable only by the owning user or verified admin; status changes restricted to verified admin."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator lookup table managed exclusively by the bootstrapped owner."
+    }
+  }
+}

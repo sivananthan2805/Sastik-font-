@@ -1,0 +1,570 @@
+import type { ApplicationTemplate } from './applicationFormEngine';
+
+/**
+ * Distinct reusable police station templates extracted from ss_ccb365d7.pdf (Part 2: Forms 17–32).
+ * All Tamil content uses clean Unicode Tamil with pure English equivalents.
+ */
+export const WASHERMENPET_PDF_TEMPLATES_PART2: ApplicationTemplate[] = [
+  // 17. Goondas Act Detention Expense Certificate & Form
+  {
+    id: 'goondas_expense_claim',
+    categoryLabel: 'குண்டர் தடுப்பு காவல் செலவு படிவம்',
+    formTitleTamil: 'குண்டர் தடுப்பு காவல் செலவு சான்று மற்றும் படிவம்',
+    formTitleEnglish: 'GOONDAS ACT DETENTION EXPENSE CERTIFICATE & CLAIM FORM',
+    sourceType: 'pdf',
+    fields: [
+      { key: 'ga_station', labelTamil: '1. காவல் நிலையம்', labelEnglish: '1. Police Station', fieldType: 'text', placeholder: 'H-1 வண்ணாரப்பேட்டை காவல் நிலையம்', defaultValue: 'H-1 வண்ணாரப்பேட்டை காவல் நிலையம்', defaultEnglish: 'H-1 Washermenpet Police Station', profileHint: 'station' },
+      { key: 'ga_crime_no', labelTamil: '2. குற்ற எண் & பிரிவு', labelEnglish: '2. Crime No. & Section', fieldType: 'text', placeholder: 'Cr.No. ____/2026 U/s ____', defaultValue: '', defaultEnglish: '', profileHint: 'crimeNo' },
+      { key: 'ga_accused', labelTamil: '3. தடுப்பு காவல் எதிரி விவரம்', labelEnglish: '3. Detenu Name & Address', fieldType: 'textarea', placeholder: 'பெயர், வயது, த/பெ, முகவரி', defaultValue: '', defaultEnglish: '', profileHint: 'accusedName' },
+      { key: 'ga_order_no', labelTamil: '4. தடுப்பு காவல் ஆணை எண் & தேதி', labelEnglish: '4. Detention Order No. & Date', fieldType: 'text', placeholder: 'No. ____/BCDFGISSSV/2026', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'ga_breakdown', labelTamil: '5. செலவு விவரம் (நகல், பைண்டிங், DTP)', labelEnglish: '5. Expense Breakdown', fieldType: 'textarea', placeholder: 'Xerox, DTP, Binding, Paper cost...', defaultValue: 'கணினி தட்டச்சு (DTP), நகல் எடுத்தல் (Xerox), புத்தகக் கட்டு (Binding) மற்றும் காகிதச் செலவு', defaultEnglish: 'DTP Typing, Xerox Copies, Book Binding and Paper Charges', profileHint: '' },
+      { key: 'ga_amount', labelTamil: '6. மொத்த செலவுத் தொகை (ரூ.)', labelEnglish: '6. Total Amount (Rs.)', fieldType: 'text', placeholder: '5,000/-', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'ga_date', labelTamil: '7. நாள்', labelEnglish: '7. Date', fieldType: 'date', placeholder: 'DD.MM.YYYY', defaultValue: '', defaultEnglish: '', profileHint: 'date' },
+    ],
+    templateBlocks: [
+      { blockType: 'title', align: 'center', bold: true, underline: true, tamilText: 'குண்டர் தடுப்பு காவல் செலவு சான்று மற்றும் படிவம்', englishText: 'GOONDAS ACT DETENTION EXPENSE CERTIFICATE' },
+      {
+        blockType: 'table',
+        align: 'left',
+        tamilText: '',
+        englishText: '',
+        tableDisableZebra: true,
+        tableColWidthsPct: [38, 62],
+        tableColAligns: ['left', 'left'],
+        tableColBold: [true, false],
+        tableHeadersTamil: ['விவரம்', 'தகவல்'],
+        tableHeadersEnglish: ['Particulars', 'Details'],
+        tableRowsTamil: [
+          ['காவல் நிலையம்', '{{ga_station}}'],
+          ['குற்ற எண் & பிரிவு', '{{?ga_crime_no}}'],
+          ['எதிரியின் பெயர் & முகவரி', '{{?ga_accused}}'],
+          ['தடுப்பு காவல் ஆணை எண் & தேதி', '{{?ga_order_no}}'],
+          ['செலவு விவரம்', '{{ga_breakdown}}'],
+          ['மொத்த செலவுத் தொகை (ரூ.)', '{{?ga_amount}}'],
+        ],
+        tableRowsEnglish: [
+          ['Police Station', '{{ga_station}}'],
+          ['Cr.No. & Section', '{{?ga_crime_no}}'],
+          ['Name & Address of Detenu', '{{?ga_accused}}'],
+          ['Detention Order No. & Date', '{{?ga_order_no}}'],
+          ['Expense Breakdown', '{{ga_breakdown}}'],
+          ['Total Amount Claimed (Rs.)', '{{?ga_amount}}'],
+        ],
+      },
+      { blockType: 'paragraph', align: 'left', firstLineIndent: true, tamilText: 'மேற்கண்ட தொகை குண்டர் தடுப்பு காவல் ஆவணத் தயாரிப்பிற்காக மட்டுமே உண்மையாகச் செலவிடப்பட்டது எனவும், இதற்கு முன் இத்தொகை பெறப்படவில்லை எனவும் சான்றளிக்கிறேன்.', englishText: 'Certified that the above expenditure was actually incurred for preparing the detention booklet and has not been claimed earlier.' },
+      { blockType: 'paragraph', align: 'left', tamilText: 'நாள் : {{?ga_date}}', englishText: 'Date : {{?ga_date}}', rightTamilText: 'காவல் ஆய்வாளர்\n{{ga_station}}', rightEnglishText: 'Inspector of Police\n{{ga_station}}', rightAlign: 'center' },
+    ],
+  },
+
+  // 18. Daily Diary (Officer)
+  {
+    id: 'daily_diary_officer',
+    categoryLabel: 'தினசரி பொது நாட்குறிப்பு',
+    formTitleTamil: 'தினசரி பொது நாட்குறிப்பு (DAILY DIARY)',
+    formTitleEnglish: 'DAILY DIARY',
+    sourceType: 'pdf',
+    fields: [
+      { key: 'dd_officer', labelTamil: '1. அலுவலர் பெயர் & பதவி', labelEnglish: '1. Officer Name & Rank', fieldType: 'text', placeholder: 'காவல் ஆய்வாளர், H-1 வண்ணாரப்பேட்டை கா.நி', defaultValue: 'காவல் ஆய்வாளர், H-1 வண்ணாரப்பேட்டை கா.நி', defaultEnglish: 'Inspector of Police, H-1 Washermenpet P.S.', profileHint: 'officerName' },
+      { key: 'dd_date', labelTamil: '2. தேதி', labelEnglish: '2. Date', fieldType: 'date', placeholder: 'DD.MM.YYYY', defaultValue: '', defaultEnglish: '', profileHint: 'date' },
+      { key: 'dd_morning', labelTamil: '3. 07.00 – 12.00 மணி பணி விவரம்', labelEnglish: '3. 07.00 – 12.00 Hrs', fieldType: 'textarea', placeholder: 'காலை ரோந்து, அணிவகுப்பு, வழக்கு விசாரணை...', defaultValue: 'காலை அணிவகுப்பு மற்றும் நிலைய நிர்வாகப் பணிகள் மேற்கொள்ளப்பட்டன.', defaultEnglish: 'Attended morning roll call and routine station administration.', profileHint: '' },
+      { key: 'dd_afternoon', labelTamil: '4. 12.00 – 16.00 மணி பணி விவரம்', labelEnglish: '4. 12.00 – 16.00 Hrs', fieldType: 'textarea', placeholder: 'மனுக்கள் விசாரணை, நீதிமன்ற பணி...', defaultValue: 'பொதுமக்கள் மனுக்கள் விசாரணை மற்றும் வழக்கு ஆவணங்கள் ஆய்வு.', defaultEnglish: 'Public petition enquiries and case file verification.', profileHint: '' },
+      { key: 'dd_evening', labelTamil: '5. 16.00 – 22.00 மணி பணி விவரம்', labelEnglish: '5. 16.00 – 22.00 Hrs', fieldType: 'textarea', placeholder: 'மாலை ரோந்து, வாகனத் தணிக்கை...', defaultValue: 'பகுதி ரோந்து மற்றும் வாகனத் தணிக்கை மேற்கொள்ளப்பட்டது.', defaultEnglish: 'Area patrolling and vehicle checking conducted.', profileHint: '' },
+      { key: 'dd_night', labelTamil: '6. 22.00 – 07.00 மணி பணி விவரம்', labelEnglish: '6. 22.00 – 07.00 Hrs', fieldType: 'textarea', placeholder: 'இரவு ரோந்து மற்றும் பாதுகாப்பு...', defaultValue: 'இரவு ரோந்து கண்காணிப்பு — அசம்பாவிதம் ஏதுமில்லை.', defaultEnglish: 'Night rounds monitoring — no untoward incident.', profileHint: '' },
+    ],
+    templateBlocks: [
+      { blockType: 'title', align: 'center', bold: true, underline: true, tamilText: 'தினசரி பொது நாட்குறிப்பு (DAILY DIARY)', englishText: 'DAILY DIARY' },
+      { blockType: 'paragraph', align: 'left', bold: true, tamilText: 'அலுவலர் : {{dd_officer}}', englishText: 'Officer : {{dd_officer}}', rightTamilText: 'நாள் : {{?dd_date}}', rightEnglishText: 'Date : {{?dd_date}}', rightAlign: 'right' },
+      {
+        blockType: 'table',
+        align: 'left',
+        tamilText: '',
+        englishText: '',
+        tableDisableZebra: true,
+        tableColWidthsPct: [24, 76],
+        tableColAligns: ['center', 'left'],
+        tableHeadersTamil: ['நேரம்', 'மேற்கொண்ட பணி விவரம்'],
+        tableHeadersEnglish: ['Time', 'Details of Duty / Events'],
+        tableRowsTamil: [
+          ['07.00 – 12.00 hrs', '{{dd_morning}}'],
+          ['12.00 – 16.00 hrs', '{{dd_afternoon}}'],
+          ['16.00 – 22.00 hrs', '{{dd_evening}}'],
+          ['22.00 – 07.00 hrs', '{{dd_night}}'],
+        ],
+        tableRowsEnglish: [
+          ['07.00 – 12.00 hrs', '{{dd_morning}}'],
+          ['12.00 – 16.00 hrs', '{{dd_afternoon}}'],
+          ['16.00 – 22.00 hrs', '{{dd_evening}}'],
+          ['22.00 – 07.00 hrs', '{{dd_night}}'],
+        ],
+      },
+      { blockType: 'signature', align: 'right', tamilText: '\n\nகையொப்பம்\n{{dd_officer}}', englishText: '\n\nSignature\n{{dd_officer}}' },
+    ],
+  },
+
+  // 19. Special Branch Action Taken Report (SB ATR)
+  {
+    id: 'sb_action_taken_report',
+    categoryLabel: 'சிறப்புப் பிரிவு அறிக்கை (SB ATR)',
+    formTitleTamil: 'சிறப்புப் பிரிவு நடவடிக்கை அறிக்கை (SB ATR)',
+    formTitleEnglish: 'SPECIAL BRANCH ACTION TAKEN REPORT (ATR)',
+    sourceType: 'pdf',
+    fields: [
+      { key: 'sb_subject', labelTamil: '1. பொருள் / அறிக்கை தலைப்பு', labelEnglish: '1. Subject / Report Heading', fieldType: 'text', placeholder: 'சமூக விரோதிகள் / போதைப்பொருள் தடுப்பு நடவடிக்கை அறிக்கை', defaultValue: 'H-1 வண்ணாரப்பேட்டை காவல் நிலையம் — நடவடிக்கை அறிக்கை (ATR)', defaultEnglish: 'H-1 Washermenpet P.S. — Action Taken Report (ATR)', profileHint: '' },
+      { key: 'sb_date', labelTamil: '2. தேதி', labelEnglish: '2. Date', fieldType: 'date', placeholder: 'DD.MM.YYYY', defaultValue: '', defaultEnglish: '', profileHint: 'date' },
+      { key: 'sb_row1_accused', labelTamil: '3. நபர் / எதிரி விவரம் (1)', labelEnglish: '3. Details of Accused / Associate (1)', fieldType: 'textarea', placeholder: 'பெயர், வயது, முகவரி, தொடர்புடைய வழக்குகள்', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'sb_row1_action', labelTamil: '4. எடுத்த நடவடிக்கை (1)', labelEnglish: '4. Action Taken (1)', fieldType: 'textarea', placeholder: 'கைது / கண்காணிப்பு / 110 CrPC / பிடிஆணை', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'sb_row2_accused', labelTamil: '5. நபர் / எதிரி விவரம் (2 - விருப்பம்)', labelEnglish: '5. Details of Accused (2 - Optional)', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'sb_row2_action', labelTamil: '6. எடுத்த நடவடிக்கை (2 - விருப்பம்)', labelEnglish: '6. Action Taken (2 - Optional)', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+    ],
+    templateBlocks: [
+      { blockType: 'title', align: 'center', bold: true, underline: true, tamilText: 'சிறப்புப் பிரிவு நடவடிக்கை அறிக்கை (SB ATR)', englishText: 'SPECIAL BRANCH ACTION TAKEN REPORT' },
+      { blockType: 'paragraph', align: 'left', bold: true, tamilText: '{{sb_subject}}', englishText: '{{sb_subject}}', rightTamilText: 'நாள் : {{?sb_date}}', rightEnglishText: 'Date : {{?sb_date}}', rightAlign: 'right' },
+      {
+        blockType: 'table',
+        align: 'left',
+        tamilText: '',
+        englishText: '',
+        tableDisableZebra: true,
+        tableColWidthsPct: [10, 45, 45],
+        tableColAligns: ['center', 'left', 'left'],
+        tableHeadersTamil: ['வ.எண்', 'எதிரி / தொடர்புடையவர்கள் விவரம்', 'மேற்கொண்ட நடவடிக்கை'],
+        tableHeadersEnglish: ['S.No', 'Details of Accused / Associates', 'Action Taken'],
+        tableRowsTamil: [
+          ['1', '{{?sb_row1_accused}}', '{{?sb_row1_action}}'],
+          ['2', '{{?sb_row2_accused}}', '{{?sb_row2_action}}'],
+        ],
+        tableRowsEnglish: [
+          ['1', '{{?sb_row1_accused}}', '{{?sb_row1_action}}'],
+          ['2', '{{?sb_row2_accused}}', '{{?sb_row2_action}}'],
+        ],
+      },
+      { blockType: 'signature', align: 'right', tamilText: '\n\nகாவல் ஆய்வாளர்\nH-1 வண்ணாரப்பேட்டை கா.நி, சென்னை - 21', englishText: '\n\nInspector of Police\nH-1 Washermenpet P.S., Chennai - 21' },
+    ],
+  },
+
+  // 20. Missing Person Non-Traceable Certificate
+  {
+    id: 'non_traceable_certificate',
+    categoryLabel: 'கண்டுபிடிக்க இயலாதவர் சான்று',
+    formTitleTamil: 'கண்டுபிடிக்க இயலாதவர் சான்று (NON-TRACEABLE CERTIFICATE)',
+    formTitleEnglish: 'NON-TRACEABLE CERTIFICATE',
+    sourceType: 'pdf',
+    fields: [
+      { key: 'nt_station', labelTamil: '1. காவல் நிலையம்', labelEnglish: '1. Police Station', fieldType: 'text', placeholder: 'H-1 வண்ணாரப்பேட்டை காவல் நிலையம், சென்னை - 21', defaultValue: 'H-1 வண்ணாரப்பேட்டை காவல் நிலையம், சென்னை - 21', defaultEnglish: 'H-1 Washermenpet Police Station, Chennai - 21', profileHint: 'station' },
+      { key: 'nt_crime_no', labelTamil: '2. குற்ற எண் & பிரிவு', labelEnglish: '2. Crime No. & Section', fieldType: 'text', placeholder: 'Cr.No. ____/2026 U/s Man / Woman Missing', defaultValue: 'Cr.No. ____/2026 U/s Man / Woman Missing', defaultEnglish: 'Cr.No. ____/2026 U/s Man / Woman Missing', profileHint: 'crimeNo' },
+      { key: 'nt_complainant', labelTamil: '3. புகார்தாரர் பெயர் & முகவரி', labelEnglish: '3. Complainant Name & Address', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'nt_missing', labelTamil: '4. காணாமல் போனவர் பெயர், வயது, காணாமல் போன தேதி', labelEnglish: '4. Missing Person Details & Date', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'nt_efforts', labelTamil: '5. எடுத்த தேடுதல் முயற்சிகள்', labelEnglish: '5. Search Efforts Taken', fieldType: 'textarea', placeholder: 'உறவினர்கள், மருத்துவமனைகள், SCRB, NCRB, பத்திரிகை விளம்பரம்...', defaultValue: 'அனைத்து காவல் நிலையங்களுக்கும் தகவல் அனுப்பப்பட்டு, மருத்துவமனைகள், காப்பகங்கள், SCRB / NCRB பதிவுகள் சரிபார்க்கப்பட்டு, தீவிர தேடுதல் மேற்கொண்டும் இதுவரை கண்டுபிடிக்க இயலவில்லை.', defaultEnglish: 'Circulars were issued to all Police Stations, hospitals, shelters and SCRB/NCRB records were verified; despite intensive efforts, the missing person could not be traced so far.', profileHint: '' },
+      { key: 'nt_date', labelTamil: '6. சான்று தேதி', labelEnglish: '6. Certificate Date', fieldType: 'date', placeholder: 'DD.MM.YYYY', defaultValue: '', defaultEnglish: '', profileHint: 'date' },
+    ],
+    templateBlocks: [
+      { blockType: 'title', align: 'center', bold: true, underline: true, tamilText: 'கண்டுபிடிக்க இயலாதவர் சான்று\n(NON-TRACEABLE CERTIFICATE)', englishText: 'NON-TRACEABLE CERTIFICATE' },
+      { blockType: 'heading', align: 'center', bold: true, tamilText: '{{nt_station}}', englishText: '{{nt_station}}' },
+      { blockType: 'key_value', align: 'left', keyTamil: 'குற்ற எண் & பிரிவு', valueTamil: '{{nt_crime_no}}', keyEnglish: 'Cr.No. & Section', valueEnglish: '{{nt_crime_no}}', tamilText: 'குற்ற எண் : {{nt_crime_no}}', englishText: 'Cr.No. : {{nt_crime_no}}' },
+      { blockType: 'key_value', align: 'left', keyTamil: 'புகார்தாரர்', valueTamil: '{{?nt_complainant}}', keyEnglish: 'Complainant', valueEnglish: '{{?nt_complainant}}', tamilText: 'புகார்தாரர் : {{?nt_complainant}}', englishText: 'Complainant : {{?nt_complainant}}' },
+      { blockType: 'key_value', align: 'left', keyTamil: 'காணாமல் போனவர் விவரம்', valueTamil: '{{?nt_missing}}', keyEnglish: 'Missing Person Details', valueEnglish: '{{?nt_missing}}', tamilText: 'காணாமல் போனவர் : {{?nt_missing}}', englishText: 'Missing Person : {{?nt_missing}}' },
+      { blockType: 'paragraph', align: 'left', firstLineIndent: true, justify: true, tamilText: '{{nt_efforts}} எனவே, மேற்படி வழக்கில் காணாமல் போன நபரை “கண்டுபிடிக்க இயலாதவர்” (Non-Traceable) எனச் சான்றளிக்கப்படுகிறது.', englishText: '{{nt_efforts}} Therefore, it is certified that the missing person in the above case is currently "Non-Traceable".' },
+      { blockType: 'paragraph', align: 'left', tamilText: 'நாள் : {{?nt_date}}\nஇடம் : சென்னை - 21', englishText: 'Date : {{?nt_date}}\nPlace : Chennai - 21', rightTamilText: 'காவல் ஆய்வாளர்\n{{nt_station}}', rightEnglishText: 'Inspector of Police\n{{nt_station}}', rightAlign: 'center' },
+    ],
+  },
+
+  // 21. Officer Bio-Data / Proforma
+  {
+    id: 'officer_bio_data',
+    categoryLabel: 'அலுவலர் சுயவிவரப் படிவம்',
+    formTitleTamil: 'காவல் அலுவலர் சுயவிவரப் படிவம் (BIO-DATA)',
+    formTitleEnglish: 'OFFICER BIO-DATA PROFORMA',
+    sourceType: 'pdf',
+    fields: [
+      { key: 'bd2_name', labelTamil: '1. பெயர், பதவி & எண்', labelEnglish: '1. Name, Rank & No.', fieldType: 'text', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: 'officerName' },
+      { key: 'bd2_dob', labelTamil: '2. பிறந்த தேதி & கல்வித் தகுதி', labelEnglish: '2. Date of Birth & Qualification', fieldType: 'text', placeholder: 'DD.MM.YYYY / B.A., B.Sc.', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'bd2_doe', labelTamil: '3. பணியில் சேர்ந்த தேதி (D.O.E)', labelEnglish: '3. Date of Enlistment (D.O.E)', fieldType: 'text', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'bd2_station', labelTamil: '4. தற்போதைய காவல் நிலையம் & தேதி', labelEnglish: '4. Present Station & Date of Joining', fieldType: 'text', placeholder: 'H-1 வண்ணாரப்பேட்டை கா.நி', defaultValue: 'H-1 வண்ணாரப்பேட்டை காவல் நிலையம்', defaultEnglish: 'H-1 Washermenpet P.S.', profileHint: 'station' },
+      { key: 'bd2_prev', labelTamil: '5. முன்பு பணிபுரிந்த நிலையங்கள்', labelEnglish: '5. Previous Stations Served', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'bd2_ids', labelTamil: '6. IFHRMS / GPF / CPS & கைபேசி எண்', labelEnglish: '6. IFHRMS / GPF / CPS & Mobile No.', fieldType: 'text', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'bd2_address', labelTamil: '7. குடியிருப்பு முகவரி', labelEnglish: '7. Residential Address', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'bd2_rewards', labelTamil: '8. விருதுகள் / தண்டனைகள்', labelEnglish: '8. Rewards / Punishments', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+    ],
+    templateBlocks: [
+      { blockType: 'title', align: 'center', bold: true, underline: true, tamilText: 'காவல் அலுவலர் சுயவிவரப் படிவம் (BIO-DATA)', englishText: 'OFFICER BIO-DATA PROFORMA' },
+      {
+        blockType: 'table',
+        align: 'left',
+        tamilText: '',
+        englishText: '',
+        tableDisableZebra: true,
+        tableColWidthsPct: [10, 38, 52],
+        tableColAligns: ['center', 'left', 'left'],
+        tableHeadersTamil: ['எண்', 'விவரம்', 'தகவல்'],
+        tableHeadersEnglish: ['S.No', 'Particulars', 'Details'],
+        tableRowsTamil: [
+          ['1', 'பெயர், பதவி & எண்', '{{?bd2_name}}'],
+          ['2', 'பிறந்த தேதி & கல்வித் தகுதி', '{{?bd2_dob}}'],
+          ['3', 'பணியில் சேர்ந்த தேதி (D.O.E)', '{{?bd2_doe}}'],
+          ['4', 'தற்போதைய காவல் நிலையம்', '{{bd2_station}}'],
+          ['5', 'முன்பு பணிபுரிந்த நிலையங்கள்', '{{?bd2_prev}}'],
+          ['6', 'IFHRMS / GPF / CPS & கைபேசி எண்', '{{?bd2_ids}}'],
+          ['7', 'குடியிருப்பு முகவரி', '{{?bd2_address}}'],
+          ['8', 'விருதுகள் / தண்டனைகள்', '{{?bd2_rewards}}'],
+        ],
+        tableRowsEnglish: [
+          ['1', 'Name, Rank & No.', '{{?bd2_name}}'],
+          ['2', 'Date of Birth & Qualification', '{{?bd2_dob}}'],
+          ['3', 'Date of Enlistment (D.O.E)', '{{?bd2_doe}}'],
+          ['4', 'Present Station & Joining Date', '{{bd2_station}}'],
+          ['5', 'Previous Stations Served', '{{?bd2_prev}}'],
+          ['6', 'IFHRMS / GPF / CPS & Mobile No.', '{{?bd2_ids}}'],
+          ['7', 'Residential Address', '{{?bd2_address}}'],
+          ['8', 'Rewards / Punishments', '{{?bd2_rewards}}'],
+        ],
+      },
+      { blockType: 'signature', align: 'right', tamilText: '\n\nஅலுவலர் கையொப்பம்', englishText: '\n\nSignature of Officer' },
+    ],
+  },
+
+  // 22. Protest / Rally Permission Rejection Notice (Sec. 41(6) TNCP Act 1888)
+  {
+    id: 'protest_rejection_41_6',
+    categoryLabel: 'ஆர்ப்பாட்ட அனுமதி மறுப்பு (41(6))',
+    formTitleTamil: 'ஆர்ப்பாட்டம் / பேரணி அனுமதி மறுப்பு அறிவிப்பு (பிரிவு 41(6))',
+    formTitleEnglish: 'PROTEST / RALLY REJECTION NOTICE (Sec. 41(6) TNCP Act)',
+    sourceType: 'pdf',
+    fields: [
+      { key: 'pr_ref', labelTamil: '1. கடித / ந.க.எண்', labelEnglish: '1. Letter / Rc. No.', fieldType: 'text', placeholder: 'ந.க.எண். ________/2026', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'pr_date', labelTamil: '2. தேதி', labelEnglish: '2. Date', fieldType: 'date', placeholder: 'DD.MM.YYYY', defaultValue: '', defaultEnglish: '', profileHint: 'date' },
+      { key: 'pr_recipient', labelTamil: '3. பெறுநர் (அமைப்பாளர் பெயர் & முகவரி)', labelEnglish: '3. Recipient (Organizer)', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'pr_event', labelTamil: '4. கோரப்பட்ட ஆர்ப்பாட்டம் / இடம் / தேதி', labelEnglish: '4. Event, Venue & Date', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'pr_reason', labelTamil: '5. மறுப்புக் காரணம்', labelEnglish: '5. Grounds for Rejection', fieldType: 'textarea', placeholder: 'போக்குவரத்து நெரிசல் மற்றும் சட்டம்-ஒழுங்கு பாதுகாப்பு காரணங்களுக்காக...', defaultValue: 'குறிப்பிடப்பட்ட இடம் பொதுமக்கள் மற்றும் வாகனப் போக்குவரத்து மிகுந்த பகுதியாக இருப்பதால், போக்குவரத்து இடையூறு மற்றும் சட்டம்-ஒழுங்கு பிரச்சனை ஏற்படும் வாய்ப்பு உள்ளது.', defaultEnglish: 'The proposed venue is a heavily congested public road and holding the demonstration there is likely to cause traffic obstruction and Law & Order issues.', profileHint: '' },
+    ],
+    templateBlocks: [
+      { blockType: 'title', align: 'center', bold: true, underline: true, tamilText: 'அனுமதி மறுப்பு அறிவிப்பு\n(பிரிவு 41(6) தமிழ்நாடு நகரக் காவல் சட்டம் 1888)', englishText: 'PERMISSION REJECTION ORDER\n(Sec. 41(6) TN City Police Act, 1888)' },
+      { blockType: 'paragraph', align: 'left', bold: true, tamilText: 'எண் : {{?pr_ref}}', englishText: 'No. : {{?pr_ref}}', rightTamilText: 'நாள் : {{?pr_date}}', rightEnglishText: 'Date : {{?pr_date}}', rightAlign: 'right' },
+      { blockType: 'paragraph', align: 'left', tamilText: 'பெறுநர் :\n{{?pr_recipient}}', englishText: 'To :\n{{?pr_recipient}}' },
+      { blockType: 'key_value', align: 'left', keyTamil: 'கோரப்பட்ட நிகழ்வு', valueTamil: '{{?pr_event}}', keyEnglish: 'Requested Event', valueEnglish: '{{?pr_event}}', tamilText: 'நிகழ்வு : {{?pr_event}}', englishText: 'Event : {{?pr_event}}' },
+      { blockType: 'paragraph', align: 'left', firstLineIndent: true, justify: true, tamilText: '{{pr_reason}} எனவே, பொது அமைதி மற்றும் போக்குவரத்து பாதுகாப்பு கருதி தமிழ்நாடு நகரக் காவல் சட்டம் 1888, பிரிவு 41(6)-ன் கீழ் தாங்கள் கோரிய ஆர்ப்பாட்டம் / பேரணி அனுமதி மறுக்கப்படுகிறது.', englishText: '{{pr_reason}} Therefore, in the interest of public safety and smooth traffic, permission is hereby refused under Section 41(6) of the Tamil Nadu City Police Act, 1888.' },
+      { blockType: 'signature', align: 'right', tamilText: '\n\nகாவல் ஆய்வாளர்\nH-1 வண்ணாரப்பேட்டை கா.நி, சென்னை - 21', englishText: '\n\nInspector of Police\nH-1 Washermenpet P.S., Chennai - 21' },
+    ],
+  },
+
+  // 23. Bandobust Vehicle / Bus / Fire Engine / 108 Ambulance Request
+  {
+    id: 'bandobust_support_request',
+    categoryLabel: 'வாகனம் / தீயணைப்பு / 108 கோரிக்கை',
+    formTitleTamil: 'பாதுகாப்புப் பணி — வாகனம் / பேருந்து / தீயணைப்பு / 108 ஆம்புலன்ஸ் கோரிக்கை',
+    formTitleEnglish: 'BANDOBUST SUPPORT REQUEST (VEHICLE / FIRE / 108 AMBULANCE)',
+    sourceType: 'pdf',
+    fields: [
+      { key: 'bs_recipient', labelTamil: '1. பெறுநர் (துறை / அலுவலர்)', labelEnglish: '1. Recipient', fieldType: 'textarea', placeholder: 'மாவட்ட தீயணைப்பு அலுவலர் / 108 ஆம்புலன்ஸ் / MTC மேலாளர்', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'bs_event', labelTamil: '2. நிகழ்ச்சி / பாதுகாப்புப் பணி விவரம்', labelEnglish: '2. Bandobust / Event Details', fieldType: 'textarea', placeholder: 'ஆர்ப்பாட்டம் / திருவிழா / பாதுகாப்புப் பணி', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'bs_requirement', labelTamil: '3. தேவைப்படும் உதவி (பேருந்து / தீயணைப்பு / 108)', labelEnglish: '3. Resource Requested', fieldType: 'text', placeholder: '1 தீயணைப்பு வாகனம் & 1 108 ஆம்புலன்ஸ்', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'bs_datetime', labelTamil: '4. தேதி, நேரம் & இடம்', labelEnglish: '4. Date, Time & Venue', fieldType: 'text', placeholder: 'DD.MM.YYYY காலை 07.00 மணி — இடம்', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'bs_contact', labelTamil: '5. தொடர்பு கொள்ள வேண்டிய அலுவலர் & எண்', labelEnglish: '5. Contact Officer & Phone', fieldType: 'text', placeholder: 'காவல் ஆய்வாளர் — 94981XXXXX', defaultValue: '', defaultEnglish: '', profileHint: 'officerName' },
+    ],
+    templateBlocks: [
+      { blockType: 'paragraph', align: 'left', tamilText: 'அனுப்புநர் :\nகாவல் ஆய்வாளர் (சட்டம் மற்றும் ஒழுங்கு),\nH-1 வண்ணாரப்பேட்டை காவல் நிலையம், சென்னை - 21.', englishText: 'From :\nInspector of Police (L&O),\nH-1 Washermenpet P.S., Chennai - 21.' },
+      { blockType: 'paragraph', align: 'left', tamilText: 'பெறுநர் :\n{{?bs_recipient}}', englishText: 'To :\n{{?bs_recipient}}' },
+      { blockType: 'paragraph', align: 'center', bold: true, tamilText: 'பொருள் : பாதுகாப்புப் பணிக்கு {{bs_requirement}} அனுப்பி வைக்குமாறு கோருதல் தொடர்பாக.', englishText: 'Sub : Request to depute {{bs_requirement}} for Bandobust duty.' },
+      { blockType: 'paragraph', align: 'left', firstLineIndent: true, justify: true, tamilText: '{{bs_event}} தொடர்பாக {{bs_datetime}} அன்று பாதுகாப்புப் பணி மேற்கொள்ளப்படவுள்ளது. முன்னெச்சரிக்கை மற்றும் பாதுகாப்பு நடவடிக்கையாக {{bs_requirement}} உரிய பணியாளர்களுடன் குறித்த நேரத்திற்கு அனுப்பி வைக்குமாறு கேட்டுக்கொள்கிறேன்.', englishText: 'Bandobust arrangements are planned in connection with {{bs_event}} at {{bs_datetime}}. As a precautionary measure, it is requested that {{bs_requirement}} along with crew may kindly be deployed on time.' },
+      { blockType: 'key_value', align: 'left', keyTamil: 'தொடர்பு அலுவலர்', valueTamil: '{{?bs_contact}}', keyEnglish: 'Contact Officer', valueEnglish: '{{?bs_contact}}', tamilText: 'தொடர்புக்கு : {{?bs_contact}}', englishText: 'Contact : {{?bs_contact}}' },
+      { blockType: 'signature', align: 'right', tamilText: '\n\nகாவல் ஆய்வாளர்\nH-1 வண்ணாரப்பேட்டை கா.நி, சென்னை - 21', englishText: '\n\nInspector of Police\nH-1 Washermenpet P.S., Chennai - 21' },
+    ],
+  },
+
+  // 24. Call Details / CDR Request Letter
+  {
+    id: 'cdr_request_letter',
+    categoryLabel: 'CDR / அழைப்பு விவர கோரிக்கை',
+    formTitleTamil: 'அலைபேசி அழைப்பு விவரம் / டவர் லொகேஷன் கோரிக்கை (CDR)',
+    formTitleEnglish: 'CDR / TOWER LOCATION REQUEST LETTER',
+    sourceType: 'pdf',
+    fields: [
+      { key: 'cdr_recipient', labelTamil: '1. பெறுநர் (Nodal Officer / Cyber Cell)', labelEnglish: '1. Recipient', fieldType: 'textarea', placeholder: 'காவல் உதவி ஆணையாளர், Cyber Cell / Nodal Officer', defaultValue: 'உதவி ஆணையாளர் அவர்கள்,\nசைபர் பிரிவு (Cyber Cell),\nசென்னை பெருநகர காவல்.', defaultEnglish: 'The Assistant Commissioner of Police,\nCyber Cell,\nGreater Chennai Police.', profileHint: '' },
+      { key: 'cdr_crime_no', labelTamil: '2. குற்ற எண் & பிரிவு', labelEnglish: '2. Crime No. & Section', fieldType: 'text', placeholder: 'H-1 PS Cr.No. ____/2026 U/s ____', defaultValue: 'H-1 PS Cr.No. ____/2026 U/s ____', defaultEnglish: 'H-1 PS Cr.No. ____/2026 U/s ____', profileHint: 'crimeNo' },
+      { key: 'cdr_num1', labelTamil: '3. அலைபேசி / IMEI எண் (1)', labelEnglish: '3. Mobile / IMEI No. (1)', fieldType: 'text', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'cdr_period1', labelTamil: '4. காலம் (From – To) (1)', labelEnglish: '4. Period (1)', fieldType: 'text', placeholder: '01.01.2026 – 15.01.2026', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'cdr_num2', labelTamil: '5. அலைபேசி / IMEI எண் (2 - விருப்பம்)', labelEnglish: '5. Mobile / IMEI No. (2 - Optional)', fieldType: 'text', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'cdr_period2', labelTamil: '6. காலம் (2 - விருப்பம்)', labelEnglish: '6. Period (2 - Optional)', fieldType: 'text', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'cdr_date', labelTamil: '7. தேதி', labelEnglish: '7. Date', fieldType: 'date', placeholder: 'DD.MM.YYYY', defaultValue: '', defaultEnglish: '', profileHint: 'date' },
+    ],
+    templateBlocks: [
+      { blockType: 'title', align: 'center', bold: true, underline: true, tamilText: 'அலைபேசி அழைப்பு விவரம் / CDR கோரிக்கை கடிதம்', englishText: 'REQUEST FOR CDR / CAF / TOWER LOCATION' },
+      { blockType: 'paragraph', align: 'left', tamilText: 'பெறுநர் :\n{{cdr_recipient}}', englishText: 'To :\n{{cdr_recipient}}' },
+      { blockType: 'paragraph', align: 'left', firstLineIndent: true, tamilText: 'வழக்கு புலனாய்விற்காக {{cdr_crime_no}} என்ற வழக்கில் கீழ்க்கண்ட அலைபேசி / IMEI எண்களின் CDR, CAF மற்றும் Tower Location விவரங்களை வழங்கி உதவுமாறு பணிவுடன் கேட்டுக்கொள்கிறேன்.', englishText: 'For investigation purposes in {{cdr_crime_no}}, it is kindly requested to furnish the CDR, CAF and Tower Location details for the following Mobile / IMEI numbers.' },
+      {
+        blockType: 'table',
+        align: 'left',
+        tamilText: '',
+        englishText: '',
+        tableDisableZebra: true,
+        tableColWidthsPct: [10, 34, 30, 26],
+        tableColAligns: ['center', 'left', 'center', 'center'],
+        tableHeadersTamil: ['எண்', 'அலைபேசி / IMEI எண்', 'காலம் (From – To)', 'குற்ற எண்'],
+        tableHeadersEnglish: ['S.No', 'Mobile / IMEI No.', 'Period (From – To)', 'Cr.No.'],
+        tableRowsTamil: [
+          ['1', '{{?cdr_num1}}', '{{?cdr_period1}}', '{{cdr_crime_no}}'],
+          ['2', '{{?cdr_num2}}', '{{?cdr_period2}}', ''],
+        ],
+        tableRowsEnglish: [
+          ['1', '{{?cdr_num1}}', '{{?cdr_period1}}', '{{cdr_crime_no}}'],
+          ['2', '{{?cdr_num2}}', '{{?cdr_period2}}', ''],
+        ],
+      },
+      { blockType: 'paragraph', align: 'left', tamilText: 'நாள் : {{?cdr_date}}', englishText: 'Date : {{?cdr_date}}', rightTamilText: 'காவல் ஆய்வாளர்\nH-1 வண்ணாரப்பேட்டை கா.நி', rightEnglishText: 'Inspector of Police\nH-1 Washermenpet P.S.', rightAlign: 'center' },
+    ],
+  },
+
+  // 25. Court Order Eviction / Bandobust Protection Request (E.P. No.)
+  {
+    id: 'court_ep_protection',
+    categoryLabel: 'நீதிமன்ற ஆணை பாதுகாப்பு (E.P.)',
+    formTitleTamil: 'நீதிமன்ற ஆணை நிறைவேற்றல் காவல் பாதுகாப்பு அறிக்கை (E.P.)',
+    formTitleEnglish: 'COURT ORDER EVICTION / POLICE PROTECTION REQUEST',
+    sourceType: 'pdf',
+    fields: [
+      { key: 'ep_no', labelTamil: '1. நீதிமன்ற வழக்கு / E.P. எண்', labelEnglish: '1. Court Case / E.P. No.', fieldType: 'text', placeholder: 'E.P.No. ____/2026 in O.S.No. ____', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'ep_court', labelTamil: '2. ஆணையிட்ட நீதிமன்றம்', labelEnglish: '2. Court Name', fieldType: 'text', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'ep_property', labelTamil: '3. சொத்து / இடத்தின் முகவரி', labelEnglish: '3. Property / Venue Address', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'ep_date_time', labelTamil: '4. நிறைவேற்றும் தேதி & நேரம்', labelEnglish: '4. Execution Date & Time', fieldType: 'text', placeholder: 'DD.MM.YYYY காலை 10.00 மணிக்கு', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'ep_force', labelTamil: '5. கோரப்படும் பாதுகாப்புப் படை', labelEnglish: '5. Police Strength Required', fieldType: 'text', placeholder: '1 SI, 2 HC, 4 PC & பெண் காவலர்கள்', defaultValue: '1 SI, 2 HC, 4 PC மற்றும் பெண் காவலர்கள்', defaultEnglish: '1 SI, 2 HC, 4 PC and Women Police', profileHint: '' },
+    ],
+    templateBlocks: [
+      { blockType: 'title', align: 'center', bold: true, underline: true, tamilText: 'நீதிமன்ற ஆணை நிறைவேற்றல் காவல் பாதுகாப்பு கடிதம்', englishText: 'POLICE PROTECTION FOR EXECUTION OF COURT ORDER' },
+      { blockType: 'key_value', align: 'left', keyTamil: 'நீதிமன்றம் & E.P. எண்', valueTamil: '{{ep_court}} — {{?ep_no}}', keyEnglish: 'Court & E.P. No.', valueEnglish: '{{ep_court}} — {{?ep_no}}', tamilText: 'E.P. எண் : {{?ep_no}}', englishText: 'E.P. No. : {{?ep_no}}' },
+      { blockType: 'key_value', align: 'left', keyTamil: 'இடம் / சொத்து முகவரி', valueTamil: '{{?ep_property}}', keyEnglish: 'Property Address', valueEnglish: '{{?ep_property}}', tamilText: 'இடம் : {{?ep_property}}', englishText: 'Place : {{?ep_property}}' },
+      { blockType: 'paragraph', align: 'left', firstLineIndent: true, justify: true, tamilText: 'கனம் நீதிமன்றத்தின் {{ep_no}} ஆணையை {{ep_date_time}} அன்று நிறைவேற்றும் பணியின் போது, சட்டம் மற்றும் ஒழுங்கு பிரச்சனை ஏற்படாமல் தடுக்க {{ep_force}} கொண்ட காவல் பாதுகாப்பு வழங்குமாறு கேட்டுக்கொள்ளப்படுகிறது.', englishText: 'To execute the order of the Hon’ble Court in {{ep_no}} on {{ep_date_time}} peacefully without any Law & Order issue, police protection consisting of {{ep_force}} is requested.' },
+      { blockType: 'signature', align: 'right', tamilText: '\n\nகாவல் ஆய்வாளர்\nH-1 வண்ணாரப்பேட்டை கா.நி, சென்னை - 21', englishText: '\n\nInspector of Police\nH-1 Washermenpet P.S., Chennai - 21' },
+    ],
+  },
+
+  // 26. Barricades / Police Booth Sponsorship Request
+  {
+    id: 'barricade_request',
+    categoryLabel: 'தடுப்புக் கட்டை / காவல் பூத் கோரிக்கை',
+    formTitleTamil: 'தடுப்புக் கட்டை / காவல் பூத் உதவி கோரிக்கை கடிதம்',
+    formTitleEnglish: 'BARRICADES / POLICE BOOTH REQUEST LETTER',
+    sourceType: 'pdf',
+    fields: [
+      { key: 'br_recipient', labelTamil: '1. பெறுநர் (நிறுவனம் / சங்கம்)', labelEnglish: '1. Recipient (Organization / Sponsor)', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'br_item', labelTamil: '2. தேவைப்படும் பொருள் & எண்ணிக்கை', labelEnglish: '2. Item & Quantity', fieldType: 'text', placeholder: '10 இரும்புத் தடுப்புக் கட்டைகள் / 1 காவல் பூத்', defaultValue: '10 இரும்புத் தடுப்புக் கட்டைகள் (Barricades)', defaultEnglish: '10 Steel Barricades', profileHint: '' },
+      { key: 'br_location', labelTamil: '3. பயன்படுத்தப்படும் இடம் & நோக்கம்', labelEnglish: '3. Location & Purpose', fieldType: 'textarea', placeholder: 'போக்குவரத்து சீரமைப்பு மற்றும் பொதுமக்கள் பாதுகாப்பு', defaultValue: 'பொதுமக்கள் பாதுகாப்பு, இரவு வாகனத் தணிக்கை மற்றும் போக்குவரத்து சீரமைப்புப் பணிகளுக்காக', defaultEnglish: 'For public safety, night vehicle checks and traffic regulation', profileHint: '' },
+      { key: 'br_date', labelTamil: '4. தேதி', labelEnglish: '4. Date', fieldType: 'date', placeholder: 'DD.MM.YYYY', defaultValue: '', defaultEnglish: '', profileHint: 'date' },
+    ],
+    templateBlocks: [
+      { blockType: 'paragraph', align: 'left', tamilText: 'அனுப்புநர் :\nகாவல் ஆய்வாளர் (சட்டம் மற்றும் ஒழுங்கு),\nH-1 வண்ணாரப்பேட்டை காவல் நிலையம், சென்னை - 21.', englishText: 'From :\nInspector of Police (L&O),\nH-1 Washermenpet P.S., Chennai - 21.' },
+      { blockType: 'paragraph', align: 'left', tamilText: 'பெறுநர் :\n{{?br_recipient}}', englishText: 'To :\n{{?br_recipient}}' },
+      { blockType: 'paragraph', align: 'center', bold: true, tamilText: 'பொருள் : பொது பாதுகாப்புப் பணிக்கு {{br_item}} வழங்க உதவி கோருதல் தொடர்பாக.', englishText: 'Sub : Request for {{br_item}} for public safety duty.' },
+      { blockType: 'paragraph', align: 'left', firstLineIndent: true, justify: true, tamilText: 'எமது காவல் நிலைய எல்லைக்குள் {{br_location}}, {{br_item}} மிகவும் அவசியமாகத் தேவைப்படுகிறது. எனவே, சமூகப் பொறுப்புடன் மேற்படி {{br_item}} வழங்கி ஒத்துழைக்குமாறு அன்புடன் கேட்டுக்கொள்கிறோம்.', englishText: 'For {{br_location}} within our Police Station limits, {{br_item}} is urgently needed. We kindly request your cooperation in providing the same under CSR / public safety support.' },
+      { blockType: 'paragraph', align: 'left', tamilText: 'நாள் : {{?br_date}}', englishText: 'Date : {{?br_date}}', rightTamilText: 'காவல் ஆய்வாளர்\nH-1 வண்ணாரப்பேட்டை கா.நி', rightEnglishText: 'Inspector of Police\nH-1 Washermenpet P.S.', rightAlign: 'center' },
+    ],
+  },
+
+  // 27. History Sheet Opening / Transfer / Closure Report
+  {
+    id: 'history_sheet_report',
+    categoryLabel: 'வரலாற்றுத் தாள் (HS) அறிக்கை',
+    formTitleTamil: 'வரலாற்றுத் தாள் (HS) திறப்பு / மாற்றம் / முடிவு அறிக்கை',
+    formTitleEnglish: 'HISTORY SHEET OPENING / TRANSFER / CLOSURE REPORT',
+    sourceType: 'pdf',
+    fields: [
+      { key: 'hs_action', labelTamil: '1. அறிக்கை வகை (திறப்பு / மாற்றம் / முடிவு)', labelEnglish: '1. Report Type (Open/Transfer/Close)', fieldType: 'text', placeholder: 'வரலாற்றுத் தாள் முடிவு / மாற்ற அறிக்கை', defaultValue: 'வரலாற்றுத் தாள் (History Sheet) அறிக்கை', defaultEnglish: 'History Sheet Report', profileHint: '' },
+      { key: 'hs_no', labelTamil: '2. H.S. எண் & வகை', labelEnglish: '2. H.S. No. & Category', fieldType: 'text', placeholder: 'H.S.No. ____/2026', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'hs_person', labelTamil: '3. நபர் பெயர், வயது, த/பெ, முகவரி', labelEnglish: '3. Subject Name, Age & Address', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: 'accusedName' },
+      { key: 'hs_cases', labelTamil: '4. வழக்குகள் விவரம்', labelEnglish: '4. Case Particulars', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'hs_remarks', labelTamil: '5. பரிந்துரை & காரணங்கள்', labelEnglish: '5. Grounds & Recommendation', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'hs_date', labelTamil: '6. தேதி', labelEnglish: '6. Date', fieldType: 'date', placeholder: 'DD.MM.YYYY', defaultValue: '', defaultEnglish: '', profileHint: 'date' },
+    ],
+    templateBlocks: [
+      { blockType: 'title', align: 'center', bold: true, underline: true, tamilText: '{{hs_action}}', englishText: '{{hs_action}}' },
+      { blockType: 'paragraph', align: 'left', bold: true, tamilText: 'பெறுநர் : உதவி / துணை ஆணையாளர் அவர்கள், தண்டையார்பேட்டை சரகம் / மாவட்ட பிரிவு', englishText: 'To : The Assistant / Deputy Commissioner of Police, Washermenpet Range' },
+      { blockType: 'key_value', align: 'left', keyTamil: 'H.S. எண்', valueTamil: '{{?hs_no}}', keyEnglish: 'H.S. No.', valueEnglish: '{{?hs_no}}', tamilText: 'H.S. எண் : {{?hs_no}}', englishText: 'H.S. No. : {{?hs_no}}' },
+      { blockType: 'key_value', align: 'left', keyTamil: 'நபர் விவரம்', valueTamil: '{{?hs_person}}', keyEnglish: 'Subject Details', valueEnglish: '{{?hs_person}}', tamilText: 'நபர் : {{?hs_person}}', englishText: 'Subject : {{?hs_person}}' },
+      { blockType: 'key_value', align: 'left', keyTamil: 'வழக்குகள் விவரம்', valueTamil: '{{?hs_cases}}', keyEnglish: 'Cases', valueEnglish: '{{?hs_cases}}', tamilText: 'வழக்குகள் : {{?hs_cases}}', englishText: 'Cases : {{?hs_cases}}' },
+      { blockType: 'paragraph', align: 'left', firstLineIndent: true, justify: true, tamilText: '{{?hs_remarks}}', englishText: '{{?hs_remarks}}' },
+      { blockType: 'paragraph', align: 'left', tamilText: 'நாள் : {{?hs_date}}', englishText: 'Date : {{?hs_date}}', rightTamilText: 'காவல் ஆய்வாளர்\nH-1 வண்ணாரப்பேட்டை கா.நி', rightEnglishText: 'Inspector of Police\nH-1 Washermenpet P.S.', rightAlign: 'center' },
+    ],
+  },
+
+  // 28. NBW Execution Special Report (Tamil 2-column)
+  {
+    id: 'nbw_special_report',
+    categoryLabel: 'பிடி ஆணை தனியறிக்கை (NBW)',
+    formTitleTamil: 'பிடி ஆணை நிறைவேற்றல் தனியறிக்கை (NBW SPECIAL REPORT)',
+    formTitleEnglish: 'NBW EXECUTION SPECIAL REPORT',
+    sourceType: 'pdf',
+    fields: [
+      { key: 'nbw_court', labelTamil: '1. நீதிமன்றம்', labelEnglish: '1. Court Name', fieldType: 'text', placeholder: 'கனம் 15வது பெருநகர குற்றவியல் நடுவர் நீதிமன்றம், சென்னை - 01', defaultValue: 'கனம் 15வது பெருநகர குற்றவியல் நடுவர் நீதிமன்றம், ஜார்ஜ் டவுன், சென்னை - 01', defaultEnglish: 'Hon’ble XV Metropolitan Magistrate Court, George Town, Chennai - 01', profileHint: '' },
+      { key: 'nbw_crime_cc', labelTamil: '2. குற்ற எண் & C.C. / S.C. எண்', labelEnglish: '2. Cr.No. & CC / SC No.', fieldType: 'text', placeholder: 'Cr.No. ____/2026 (CC No. ____/2026)', defaultValue: '', defaultEnglish: '', profileHint: 'crimeNo' },
+      { key: 'nbw_accused', labelTamil: '3. எதிரி பெயர், வயது, த/பெ, முகவரி', labelEnglish: '3. Accused Name & Address', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: 'accusedName' },
+      { key: 'nbw_hearing_date', labelTamil: '4. வாய்தா / அடுத்த விசாரணை நாள்', labelEnglish: '4. Next Hearing Date', fieldType: 'date', placeholder: 'DD.MM.YYYY', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'nbw_status', labelTamil: '5. எடுத்த நடவடிக்கை / அறிக்கை', labelEnglish: '5. Execution Status / Efforts', fieldType: 'textarea', placeholder: 'எதிரியின் வீட்டில் நேரில் சென்று விசாரித்ததில்...', defaultValue: 'மேற்படி பிடி ஆணையை நிறைவேற்ற எதிரியின் முகவரியில் நேரில் சென்று விசாரணை மேற்கொள்ளப்பட்டது. எதிரி தற்போது தலைமறைவாக உள்ளதால் தொடர்ந்து தீவிரமாக தேடப்பட்டு வருகிறார்.', defaultEnglish: 'Visited the address of the accused to execute the NBW. As the accused is currently absconding, continuous efforts are being made to trace and arrest him/her.', profileHint: '' },
+      { key: 'nbw_officer', labelTamil: '6. அறிக்கை சமர்ப்பிக்கும் அதிகாரி', labelEnglish: '6. Reporting Officer', fieldType: 'text', placeholder: 'காவல் உதவி ஆய்வாளர், H-1 வண்ணாரப்பேட்டை கா.நி', defaultValue: 'காவல் உதவி ஆய்வாளர், H-1 வண்ணாரப்பேட்டை கா.நி, சென்னை - 21', defaultEnglish: 'Sub Inspector of Police, H-1 Washermenpet P.S., Chennai - 21', profileHint: 'officerName' },
+    ],
+    templateBlocks: [
+      { blockType: 'title', align: 'center', bold: true, underline: true, tamilText: 'தனியறிக்கை — பிடி ஆணை (NBW)', englishText: 'SPECIAL REPORT — NBW EXECUTION' },
+      { blockType: 'heading', align: 'center', bold: true, tamilText: '{{nbw_court}}', englishText: '{{nbw_court}}' },
+      {
+        blockType: 'table',
+        align: 'left',
+        tamilText: '',
+        englishText: '',
+        tableDisableZebra: true,
+        tableColWidthsPct: [34, 66],
+        tableColAligns: ['left', 'left'],
+        tableHeadersTamil: ['எதிரி & வழக்கு விவரம்', 'அறிக்கை'],
+        tableHeadersEnglish: ['Accused & Case Details', 'Report'],
+        tableRowsTamil: [
+          ['{{?nbw_crime_cc}}\n\nஎதிரி :\n{{?nbw_accused}}\n\nவாய்தா நாள் : {{?nbw_hearing_date}}', 'அய்யா,\n\n{{nbw_status}}\n\nஎனவே, அடுத்த வாய்தா நாளிற்குள் பிடி ஆணையை நிறைவேற்றி நீதிமன்றத்தில் ஆஜர்படுத்த நடவடிக்கை எடுக்கப்பட்டு வருகிறது என்பதை பணிவுடன் தெரிவித்துக்கொள்கிறேன்.'],
+        ],
+        tableRowsEnglish: [
+          ['{{?nbw_crime_cc}}\n\nAccused :\n{{?nbw_accused}}\n\nHearing Date : {{?nbw_hearing_date}}', 'Sir,\n\n{{nbw_status}}\n\nNecessary efforts are being continued to execute the NBW and produce the accused before this Hon’ble Court.'],
+        ],
+      },
+      { blockType: 'signature', align: 'right', tamilText: '\n\n{{nbw_officer}}', englishText: '\n\n{{nbw_officer}}' },
+    ],
+  },
+
+  // 29. RTI 2005 Reply Letter & Q/A Table
+  {
+    id: 'rti_reply_form',
+    categoryLabel: 'தகவல் அறியும் உரிமை (RTI) பதில்',
+    formTitleTamil: 'தகவல் அறியும் உரிமைச் சட்டம் 2005 — பதில் கடிதம்',
+    formTitleEnglish: 'RTI ACT 2005 — REPLY LETTER & Q/A TABLE',
+    sourceType: 'pdf',
+    fields: [
+      { key: 'rti_ref', labelTamil: '1. RTI மனு எண் & தேதி', labelEnglish: '1. RTI Ref No. & Date', fieldType: 'text', placeholder: 'ந.க.எண். ________/RTI/2026', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'rti_applicant', labelTamil: '2. மனுதாரர் பெயர் & முகவரி', labelEnglish: '2. Applicant Name & Address', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'rti_q1', labelTamil: '3. கேள்வி 1', labelEnglish: '3. Question 1', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'rti_a1', labelTamil: '4. பதில் 1', labelEnglish: '4. Answer 1', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'rti_q2', labelTamil: '5. கேள்வி 2 (விருப்பம்)', labelEnglish: '5. Question 2 (Optional)', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'rti_a2', labelTamil: '6. பதில் 2 (விருப்பம்)', labelEnglish: '6. Answer 2 (Optional)', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'rti_date', labelTamil: '7. தேதி', labelEnglish: '7. Date', fieldType: 'date', placeholder: 'DD.MM.YYYY', defaultValue: '', defaultEnglish: '', profileHint: 'date' },
+    ],
+    templateBlocks: [
+      { blockType: 'title', align: 'center', bold: true, underline: true, tamilText: 'தகவல் அறியும் உரிமைச் சட்டம் 2005 — பதில் அறிக்கை', englishText: 'RIGHT TO INFORMATION ACT, 2005 — REPLY' },
+      { blockType: 'paragraph', align: 'left', bold: true, tamilText: 'ந.க.எண் : {{?rti_ref}}', englishText: 'Rc.No. : {{?rti_ref}}', rightTamilText: 'நாள் : {{?rti_date}}', rightEnglishText: 'Date : {{?rti_date}}', rightAlign: 'right' },
+      { blockType: 'paragraph', align: 'left', tamilText: 'பெறுநர் :\n{{?rti_applicant}}', englishText: 'To :\n{{?rti_applicant}}' },
+      {
+        blockType: 'table',
+        align: 'left',
+        tamilText: '',
+        englishText: '',
+        tableDisableZebra: true,
+        tableColWidthsPct: [10, 45, 45],
+        tableColAligns: ['center', 'left', 'left'],
+        tableHeadersTamil: ['வ.எண்', 'கோரப்பட்ட தகவல் (கேள்வி)', 'வழங்கப்படும் தகவல் (பதில்)'],
+        tableHeadersEnglish: ['S.No', 'Information Sought (Question)', 'Reply Provided (Answer)'],
+        tableRowsTamil: [
+          ['1', '{{?rti_q1}}', '{{?rti_a1}}'],
+          ['2', '{{?rti_q2}}', '{{?rti_a2}}'],
+        ],
+        tableRowsEnglish: [
+          ['1', '{{?rti_q1}}', '{{?rti_a1}}'],
+          ['2', '{{?rti_q2}}', '{{?rti_a2}}'],
+        ],
+      },
+      { blockType: 'signature', align: 'right', tamilText: '\n\nபொது தகவல் அலுவலர் / காவல் ஆய்வாளர்\nH-1 வண்ணாரப்பேட்டை கா.நி, சென்னை - 21', englishText: '\n\nPublic Information Officer / Inspector of Police\nH-1 Washermenpet P.S., Chennai - 21' },
+    ],
+  },
+
+  // 30. PG / SHRC / NHRC / Commission Enquiry Report
+  {
+    id: 'pg_shrc_enquiry_report',
+    categoryLabel: 'மனித உரிமை / PG விசாரணை அறிக்கை',
+    formTitleTamil: 'பொதுமக்கள் குறை / மனித உரிமை ஆணைய விசாரணை அறிக்கை (PG / SHRC)',
+    formTitleEnglish: 'PG / SHRC / NHRC / COMMISSION ENQUIRY REPORT',
+    sourceType: 'pdf',
+    fields: [
+      { key: 'pg_forum', labelTamil: '1. ஆணையம் / அமைப்பு (SHRC/NHRC/TNSCW/PG)', labelEnglish: '1. Commission / Forum', fieldType: 'text', placeholder: 'தமிழ்நாடு மாநில மனித உரிமைகள் ஆணையம் (SHRC)', defaultValue: 'தமிழ்நாடு மாநில மனித உரிமைகள் ஆணையம் (SHRC)', defaultEnglish: 'Tamil Nadu State Human Rights Commission (SHRC)', profileHint: '' },
+      { key: 'pg_case_no', labelTamil: '2. வழக்கு / மனு எண் & தேதி', labelEnglish: '2. Case / Petition No. & Date', fieldType: 'text', placeholder: 'SHRC Case No. ____/2026', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'pg_petitioner', labelTamil: '3. மனுதாரர் பெயர் & முகவரி', labelEnglish: '3. Petitioner Name & Address', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'pg_gist', labelTamil: '4. புகார் சுருக்கம்', labelEnglish: '4. Gist of Allegation / Complaint', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'pg_findings', labelTamil: '5. விசாரணை விவரம் & முடிவு', labelEnglish: '5. Enquiry Findings & Conclusion', fieldType: 'textarea', placeholder: 'ஆவணங்கள் மற்றும் சாட்சிகள் அடிப்படையில் விசாரணை முடிவு...', defaultValue: 'இம்மனு தொடர்பாக சம்பந்தப்பட்ட ஆவணங்கள் பரிசீலிக்கப்பட்டு, மனுதாரர் மற்றும் தொடர்புடையவர்கள் விசாரிக்கப்பட்டனர். காவல்துறை சார்பில் சட்டப்படி உரிய நடவடிக்கை எடுக்கப்பட்டுள்ளது.', defaultEnglish: 'Relevant station records were perused and concerned persons were examined. Action has been taken strictly in accordance with law.', profileHint: '' },
+      { key: 'pg_date', labelTamil: '6. தேதி', labelEnglish: '6. Date', fieldType: 'date', placeholder: 'DD.MM.YYYY', defaultValue: '', defaultEnglish: '', profileHint: 'date' },
+    ],
+    templateBlocks: [
+      { blockType: 'title', align: 'center', bold: true, underline: true, tamilText: 'விசாரணை அறிக்கை\n{{pg_forum}}', englishText: 'ENQUIRY REPORT\n{{pg_forum}}' },
+      { blockType: 'key_value', align: 'left', keyTamil: 'வழக்கு / மனு எண்', valueTamil: '{{?pg_case_no}}', keyEnglish: 'Case / Petition No.', valueEnglish: '{{?pg_case_no}}', tamilText: 'வழக்கு எண் : {{?pg_case_no}}', englishText: 'Case No. : {{?pg_case_no}}' },
+      { blockType: 'key_value', align: 'left', keyTamil: 'மனுதாரர்', valueTamil: '{{?pg_petitioner}}', keyEnglish: 'Petitioner', valueEnglish: '{{?pg_petitioner}}', tamilText: 'மனுதாரர் : {{?pg_petitioner}}', englishText: 'Petitioner : {{?pg_petitioner}}' },
+      { blockType: 'key_value', align: 'left', keyTamil: 'புகார் சுருக்கம்', valueTamil: '{{?pg_gist}}', keyEnglish: 'Gist of Complaint', valueEnglish: '{{?pg_gist}}', tamilText: 'புகார் சுருக்கம் : {{?pg_gist}}', englishText: 'Gist : {{?pg_gist}}' },
+      { blockType: 'paragraph', align: 'left', firstLineIndent: true, justify: true, tamilText: '{{pg_findings}}', englishText: '{{pg_findings}}' },
+      { blockType: 'paragraph', align: 'left', tamilText: 'நாள் : {{?pg_date}}', englishText: 'Date : {{?pg_date}}', rightTamilText: 'காவல் ஆய்வாளர்\nH-1 வண்ணாரப்பேட்டை கா.நி', rightEnglishText: 'Inspector of Police\nH-1 Washermenpet P.S.', rightAlign: 'center' },
+    ],
+  },
+
+  // 31. Police Enquiry Summons (2-Column)
+  {
+    id: 'police_summons_enquiry',
+    categoryLabel: 'காவல்துறை அழைப்பாணை (விசாரணை)',
+    formTitleTamil: 'காவல்துறை விசாரணை அழைப்பாணை',
+    formTitleEnglish: 'POLICE ENQUIRY SUMMONS',
+    sourceType: 'pdf',
+    fields: [
+      { key: 'ps_station', labelTamil: '1. காவல் நிலையம்', labelEnglish: '1. Police Station', fieldType: 'textarea', placeholder: 'H-1 வண்ணாரப்பேட்டை காவல் நிலையம், சென்னை - 21', defaultValue: 'H-1 வண்ணாரப்பேட்டை காவல் நிலையம்,\nவண்ணாரப்பேட்டை, சென்னை - 21.', defaultEnglish: 'H-1 Washermenpet Police Station,\nWashermenpet, Chennai - 21.', profileHint: 'station' },
+      { key: 'ps_date', labelTamil: '2. தேதி', labelEnglish: '2. Date', fieldType: 'date', placeholder: 'DD.MM.YYYY', defaultValue: '', defaultEnglish: '', profileHint: 'date' },
+      { key: 'ps_recipient', labelTamil: '3. பெறுநர் பெயர் & முகவரி', labelEnglish: '3. Recipient Name & Address', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'ps_ref', labelTamil: '4. CSR / மனு / குற்ற எண்', labelEnglish: '4. CSR / Petition / Cr.No.', fieldType: 'text', placeholder: 'CSR No. ____/2026', defaultValue: '', defaultEnglish: '', profileHint: 'crimeNo' },
+      { key: 'ps_appear_dt', labelTamil: '5. ஆஜராக வேண்டிய தேதி & நேரம்', labelEnglish: '5. Date & Time to Appear', fieldType: 'text', placeholder: 'DD.MM.YYYY அன்று காலை 10.00 மணிக்கு', defaultValue: '', defaultEnglish: '', profileHint: '' },
+    ],
+    templateBlocks: [
+      { blockType: 'title', align: 'center', bold: true, underline: true, tamilText: 'காவல்துறை அழைப்பாணை', englishText: 'POLICE ENQUIRY SUMMONS' },
+      {
+        blockType: 'table',
+        align: 'left',
+        tamilText: '',
+        englishText: '',
+        tableNoBorder: true,
+        tableColWidthsPct: [40, 60],
+        tableColAligns: ['left', 'left'],
+        tableHeadersTamil: ['', ''],
+        tableHeadersEnglish: ['', ''],
+        tableRowsTamil: [
+          ['{{ps_station}}\nநாள் : {{?ps_date}}\n\nபெறுநர் :\n{{?ps_recipient}}', '{{ps_ref}} மனு / வழக்கு விசாரணை தொடர்பாக தாங்கள் {{ps_appear_dt}} எச்-1 வண்ணாரப்பேட்டை காவல் நிலையத்தில், உரிய ஆவணங்களுடன் நேரில் ஆஜராகி விசாரணைக்கு ஒத்துழைக்குமாறு அறிவுறுத்தப்படுகிறது.\n\n\nகாவல் ஆய்வாளர்\nH-1 வண்ணாரப்பேட்டை கா.நி'],
+        ],
+        tableRowsEnglish: [
+          ['{{ps_station}}\nDate : {{?ps_date}}\n\nTo :\n{{?ps_recipient}}', 'In connection with the enquiry in {{ps_ref}}, you are hereby directed to appear in person before the H-1 Washermenpet Police Station on {{ps_appear_dt}} along with relevant documents and cooperate with the enquiry.\n\n\nInspector of Police\nH-1 Washermenpet P.S.'],
+        ],
+      },
+    ],
+  },
+
+  // 32. Police Summons — Section 94 BNSS 2024
+  {
+    id: 'police_summons_94_bnss',
+    categoryLabel: 'காவல் அழைப்பாணை (94 BNSS 2024)',
+    formTitleTamil: 'காவல் அழைப்பாணை — பிரிவு 94 BNSS 2024',
+    formTitleEnglish: 'POLICE SUMMONS U/S 94 BNSS 2024',
+    sourceType: 'pdf',
+    fields: [
+      { key: 'b94_station', labelTamil: '1. காவல் நிலையம்', labelEnglish: '1. Police Station', fieldType: 'text', placeholder: 'H-1 வண்ணாரப்பேட்டை காவல் நிலையம், சென்னை - 21', defaultValue: 'H-1 வண்ணாரப்பேட்டை காவல் நிலையம், சென்னை - 21', defaultEnglish: 'H-1 Washermenpet Police Station, Chennai - 21', profileHint: 'station' },
+      { key: 'b94_crime_no', labelTamil: '2. குற்ற எண் & பிரிவு', labelEnglish: '2. Crime No. & Sections', fieldType: 'text', placeholder: 'Cr.No. ____/2026 U/s ____ BNS', defaultValue: 'Cr.No. ____/2026 U/s ____ BNS', defaultEnglish: 'Cr.No. ____/2026 U/s ____ BNS', profileHint: 'crimeNo' },
+      { key: 'b94_recipient', labelTamil: '3. பெறுநர் (நபர் / நிறுவனம் / வங்கி)', labelEnglish: '3. Addressed To', fieldType: 'textarea', placeholder: '', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'b94_documents', labelTamil: '4. சமர்ப்பிக்க வேண்டிய ஆவணங்கள் / CCTV / விவரம்', labelEnglish: '4. Documents / Thing Required', fieldType: 'textarea', placeholder: 'CCTV காட்சிகள், வங்கி கணக்கு விவரம், ஆவண நகல்கள்...', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'b94_deadline', labelTamil: '5. சமர்ப்பிக்க வேண்டிய தேதி & நேரம்', labelEnglish: '5. Date & Time', fieldType: 'text', placeholder: 'DD.MM.YYYY அன்று காலை 10.00 மணிக்குள்', defaultValue: '', defaultEnglish: '', profileHint: '' },
+      { key: 'b94_date', labelTamil: '6. வெளியீட்டு தேதி', labelEnglish: '6. Date of Issue', fieldType: 'date', placeholder: 'DD.MM.YYYY', defaultValue: '', defaultEnglish: '', profileHint: 'date' },
+    ],
+    templateBlocks: [
+      {
+        blockType: 'image',
+        align: 'center',
+        tamilText: '',
+        englishText: '',
+        imageUrl: '/chennai-police-emblem.png',
+        imageWidthPx: 78,
+      },
+      { blockType: 'title', align: 'center', bold: true, underline: true, tamilText: 'காவல் அழைப்பாணை\n(பிரிவு 94 BNSS, 2024)', englishText: 'POLICE SUMMONS\n(Section 94 BNSS, 2024)' },
+      { blockType: 'heading', align: 'center', bold: true, tamilText: '{{b94_station}}', englishText: '{{b94_station}}' },
+      { blockType: 'paragraph', align: 'left', bold: true, tamilText: 'குற்ற எண் : {{b94_crime_no}}', englishText: 'Cr.No. : {{b94_crime_no}}', rightTamilText: 'நாள் : {{?b94_date}}', rightEnglishText: 'Date : {{?b94_date}}', rightAlign: 'right' },
+      { blockType: 'paragraph', align: 'left', tamilText: 'பெறுநர் :\n{{?b94_recipient}}', englishText: 'To :\n{{?b94_recipient}}' },
+      {
+        blockType: 'paragraph',
+        align: 'left',
+        firstLineIndent: true,
+        justify: true,
+        tamilText: 'பாரதிய நாகரிக் சுரக்ஷா சன்ஹிதா (BNSS) 2024, பிரிவு 94-ன் கீழ், {{b94_crime_no}} என்ற வழக்கின் புலனாய்விற்கு அவசியமான கீழ்க்கண்ட ஆவணங்கள் / பொருட்களை {{b94_deadline}} இக்காவல் நிலையத்தில் நேரில் ஆஜராகி ஒப்படைக்குமாறு இதன் மூலம் அழைப்பாணை வழங்கப்படுகிறது.',
+        englishText: 'Under Section 94 of the Bharatiya Nagarik Suraksha Sanhita (BNSS), 2024, you are hereby directed to produce the following documents / things required for the investigation of {{b94_crime_no}} before this Police Station by {{b94_deadline}}.',
+      },
+      { blockType: 'key_value', align: 'left', keyTamil: 'தேவைப்படும் ஆவணங்கள் / பொருள்', valueTamil: '{{?b94_documents}}', keyEnglish: 'Documents / Thing Required', valueEnglish: '{{?b94_documents}}', tamilText: 'ஆவணங்கள் : {{?b94_documents}}', englishText: 'Documents : {{?b94_documents}}' },
+      { blockType: 'signature', align: 'right', tamilText: '\n\nகாவல் ஆய்வாளர்\n{{b94_station}}', englishText: '\n\nInspector of Police\n{{b94_station}}' },
+    ],
+  },
+];
