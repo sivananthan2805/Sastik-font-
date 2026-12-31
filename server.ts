@@ -186,6 +186,8 @@ async function startServer(): Promise<void> {
       const cached = signedApkCache.get(origin);
       if (cached && cached.mtimeMs === stat.mtimeMs) {
         res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        res.setHeader('Cache-Control', 'no-store');
         res.setHeader('Content-Length', String(cached.buf.length));
         res.setHeader('Content-Disposition', 'attachment; filename="sastik font.apk"; filename*=UTF-8\'\'sastik%20font.apk');
         res.send(cached.buf);
@@ -207,6 +209,8 @@ async function startServer(): Promise<void> {
         }
         signedApkCache.set(origin, { mtimeMs: stat.mtimeMs, buf });
         res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        res.setHeader('Cache-Control', 'no-store');
         res.setHeader('Content-Length', String(buf.length));
         res.setHeader('Content-Disposition', 'attachment; filename="sastik font.apk"; filename*=UTF-8\'\'sastik%20font.apk');
         res.send(buf);
@@ -217,6 +221,8 @@ async function startServer(): Promise<void> {
     }
 
     res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Content-Length', String(stat.size));
     res.setHeader('Content-Disposition', 'attachment; filename="sastik font.apk"; filename*=UTF-8\'\'sastik%20font.apk');
     fs.createReadStream(apkPath).pipe(res);

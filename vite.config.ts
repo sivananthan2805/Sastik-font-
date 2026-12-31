@@ -144,6 +144,7 @@ export default defineConfig(() => {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           globIgnores: ['**/*.apk', '**/*.idsig'],
+          navigateFallbackDenylist: [/^\/api\//, /\.apk$/i, /\.idsig$/i],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -190,6 +191,8 @@ export default defineConfig(() => {
             }
             const stat = fs.statSync(apkPath);
             res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+            res.setHeader('X-Content-Type-Options', 'nosniff');
+            res.setHeader('Cache-Control', 'no-store');
             res.setHeader('Content-Length', String(stat.size));
             res.setHeader(
               'Content-Disposition',

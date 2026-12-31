@@ -39,6 +39,7 @@ import { VideoExportSegment } from './utils/documentExport';
 import { VideoTranslationResult } from './utils/videoTranslateService';
 import { ExportPrintModal } from './components/ExportPrintModal';
 import { GoogleDocModal } from './components/GoogleDocModal';
+import { ApkDownloadModal } from './components/ApkDownloadModal';
 
 type AppTab = 'converter' | 'forms' | 'bulk' | 'saved';
 
@@ -165,6 +166,8 @@ export default function App() {
     }
     return DEFAULT_CONFIG;
   });
+
+  const [isApkModalOpen, setIsApkModalOpen] = useState(false);
 
   const translateTimerRef = useRef<number | null>(null);
   const translateRequestIdRef = useRef(0);
@@ -930,13 +933,13 @@ export default function App() {
 
           <div className="flex items-center gap-2 shrink-0">
             {!isRunningInAndroidApk() && (
-              <a
-                href="/sashtik-font.apk"
-                download="sastik font.apk"
-                className="tap-target px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold flex items-center gap-1 transition whitespace-nowrap shrink-0"
+              <button
+                type="button"
+                onClick={() => setIsApkModalOpen(true)}
+                className="tap-target px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap shrink-0"
               >
                 <span>APK ↓</span>
-              </a>
+              </button>
             )}
             <PWAInstallButton variant="header" />
             <button
@@ -1114,6 +1117,13 @@ export default function App() {
             : undefined
         }
         onClose={() => setDocModalRows(null)}
+        onNotify={showBanner}
+      />
+
+      <ApkDownloadModal
+        isOpen={isApkModalOpen}
+        onClose={() => setIsApkModalOpen(false)}
+        onCopyText={copyTextSafe}
         onNotify={showBanner}
       />
 
